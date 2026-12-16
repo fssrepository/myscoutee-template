@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.14
 
-ARG NGINX_BASE_IMAGE=ghcr.io/fssrepository/myscoutee-nginx:1.5.0@sha256:9ab49ea949afaee5164e828b699c102dca38a2766d7573c4f342984e8da74774
+ARG NGINX_BASE_IMAGE=ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990
 FROM ${NGINX_BASE_IMAGE}
-ARG MYSCOUTEE_VERSION=1.5.0
+ARG MYSCOUTEE_VERSION=1.5.1
 LABEL io.myscoutee.service="nginx" \
       io.myscoutee.package-version="${MYSCOUTEE_VERSION}"
 COPY --chmod=u=rwX,go=rX --from=nginx-config http/public-routes.map /etc/nginx/public-routes.map
@@ -18,6 +18,9 @@ RUN printf '\ninclude /etc/nginx/conf.d/update-status.prod.conf;\n' >> /etc/ngin
 COPY --chmod=u=rwX,go=rX --from=nginx-config http/http-transport-policy.prod.conf /etc/nginx/conf.d/http-transport-policy.conf
 COPY --chmod=u=rwX,go=rX --from=nginx-config http/https-response-policy.prod.conf /etc/nginx/conf.d/https-response-policy.conf
 COPY --chmod=u=rwX,go=rX --from=nginx-config stream/mongodb.conf /etc/nginx/stream_conf.d/mongodb.conf
-COPY --chmod=u=rwX,go=rX --from=frontend-prod . /usr/share/nginx/html
+# Keep directories traversable even when BuildKit applies a file mode to the whole tree.
+COPY --chmod=0644 --from=frontend-prod . /usr/share/nginx/html
+RUN find /usr/share/nginx/html -type d -exec chmod 0755 {} + && \
+    su -s /bin/sh nginx -c 'tar -cf /dev/null -C /usr/share/nginx/html .'
 
 CMD ["/scripts/nginx-production-entrypoint.sh"]

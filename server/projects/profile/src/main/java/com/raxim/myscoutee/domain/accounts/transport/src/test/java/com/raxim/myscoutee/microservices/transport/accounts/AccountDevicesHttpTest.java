@@ -85,6 +85,13 @@ class AccountDevicesHttpTest {
         }
         assertEquals(8, calls.get());
     }
+    @Test void huaweiDeviceUsesExistingSignedTransportAndKeepsProviderOnRemoval() {
+        MongoSessionModeContext.set(MongoSessionMode.REAL);
+        actor();
+        remote.register("selected", "huawei", "push-token", "huawei-native", true);
+        remote.remove("selected", "huawei", PushDestination.of(null, "push-token").address());
+        assertEquals(2, calls.get());
+    }
     @Test void capabilityAloneOrForgedSelectionCannotWrite() throws Exception {
         String body = registration("selected", "device");
         assertEquals(403, request(REGISTER, body, TOKEN, null, "REAL", "application/json", "POST").statusCode());
@@ -143,11 +150,19 @@ class AccountDevicesHttpTest {
                 public void register(String userId, String deviceId, String token, String platform, Boolean enabled) {
                     calls.incrementAndGet();
                     assertEquals("selected", userId);
-                    assertEquals("push-token", token); assertEquals("web", platform); assertNull(enabled);
+                    assertEquals("push-token", token);
+                    if ("huawei".equals(deviceId)) {
+                        assertEquals("huawei-native", platform);
+                        assertEquals(Boolean.TRUE, enabled);
+                    } else {
+                        assertEquals("web", platform);
+                        assertNull(enabled);
+                    }
                     if ("fail".equals(deviceId)) throw new IllegalStateException("private owner details");
                 }
                 public void remove(String userId, String deviceId, String token) {
-                    calls.incrementAndGet(); assertEquals("selected", userId); assertEquals("push-token", token);
+                    calls.incrementAndGet(); assertEquals("selected", userId);
+                    assertEquals("huawei".equals(deviceId) ? "hms:push-token" : "push-token", token);
                 }
             };
         }

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import com.raxim.myscoutee.domain.accounts.api.AccountNotifications;
+import com.raxim.myscoutee.domain.accounts.api.PushDestination;
 import com.raxim.myscoutee.domain.accounts.document.Users;
 import com.raxim.myscoutee.domain.accounts.repository.UsersRepository;
 
@@ -36,7 +37,7 @@ public class AccountNotificationService implements AccountNotifications {
                     && Double.isFinite(location.latitude()) && Double.isFinite(location.longitude());
             var devices = user.getDevices() == null ? List.<Device>of() : user.getDevices().stream()
                     .filter(Objects::nonNull)
-                    .map(device -> new Device(device.getDeviceId(), device.getFirebaseToken(),
+                    .map(device -> new Device(device.getDeviceId(), PushDestination.deliveryAddress(device.getPlatform(), device.pushAddress()),
                             Boolean.TRUE.equals(device.getNotificationsEnabled())))
                     .toList();
             return new Recipient(user.getUserId(), user.getAccountUserId(), user.getWorkspaceGroupId(), located, devices);
@@ -94,7 +95,7 @@ public class AccountNotificationService implements AccountNotifications {
         for (Users user : users.findByUserIdIn(accountIds)) {
             if (user.getDevices() == null || user.getDevices().isEmpty()) continue;
             var retained = user.getDevices().stream().filter(device -> device != null
-                    && !invalidTokens.contains(device.getFirebaseToken() == null ? "" : device.getFirebaseToken().trim())).toList();
+                    && !invalidTokens.contains(PushDestination.deliveryAddress(device.getPlatform(), device.pushAddress()))).toList();
             if (retained.size() == user.getDevices().size()) continue;
             removed += user.getDevices().size() - retained.size();
             user.setDevices(retained);

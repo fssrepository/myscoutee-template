@@ -12,7 +12,7 @@ services:
       - myscoutee
 
   mcp:
-    image: ${MCP_DEV_IMAGE:-myscoutee-template-mcp:1.5.0-dev}
+    image: ${MCP_DEV_IMAGE:-myscoutee-template-mcp:1.5.1-dev}
     build:
       context: ../config/mcp
       dockerfile: ../../server/docker/images/mcp/Dockerfile
@@ -61,7 +61,7 @@ services:
     networks:
     - myscoutee
   mongodb-sync:
-    image: ${MONGODB_SYNC_IMAGE:-myscoutee-template-mongodb-sync:1.5.0-dev}
+    image: ${MONGODB_SYNC_IMAGE:-myscoutee-template-mongodb-sync:1.5.1-dev}
     pull_policy: build
     build:
       context: .
@@ -105,7 +105,7 @@ services:
     networks:
     - myscoutee
   minio:
-    image: ${MINIO_DEV_IMAGE:-myscoutee-template-minio:1.5.0-dev}
+    image: ${MINIO_DEV_IMAGE:-myscoutee-template-minio:1.5.1-dev}
     pull_policy: build
     build:
       context: .
@@ -139,7 +139,7 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: profilemanagement
-    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-api:1.5.0-dev}
+    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-api:1.5.1-dev}
     pull_policy: build
     build:
       context: .
@@ -178,6 +178,8 @@ services:
       CHAT_CALL_STUN_PORT: ${CHAT_CALL_STUN_PORT:-3478}
       USERS_DELETED_ACCOUNT_PURGE_DELAY_MS: ${USERS_DELETED_ACCOUNT_PURGE_DELAY_MS:-60000}
       FIREBASE_ENABLED: 'false'
+      HUAWEI_PUSH_CLIENT_ID: ${HUAWEI_PUSH_CLIENT_ID:-}
+      HUAWEI_PUSH_CLIENT_SECRET: ${HUAWEI_PUSH_CLIENT_SECRET:-}
       AUTH_MAX_ACTIVE_SESSIONS: ${AUTH_MAX_ACTIVE_SESSIONS:--1}
       MEMBER_USER: ${MEMBER_USER:-member1@template.local}
       OPERATOR_USER: ${OPERATOR_USER:-operator@template.local}
@@ -189,7 +191,7 @@ services:
       MEDIA_OBJECT_STORE_PATH_STYLE: 'true'
       TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
       JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.0}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
     ports:
     - 127.0.0.1:${PROFILEMANAGEMENT_DEBUG_PORT:-5005}:${PROFILEMANAGEMENT_DEBUG_PORT:-5005}
     volumes:
@@ -219,7 +221,7 @@ services:
       runtime-directories:
         condition: service_completed_successfully
   frontend-sync:
-    image: ${FRONTEND_SYNC_IMAGE:-myscoutee-template-frontend-sync:1.5.0-dev}
+    image: ${FRONTEND_SYNC_IMAGE:-myscoutee-template-frontend-sync:1.5.1-dev}
     pull_policy: build
     build:
       context: .
@@ -234,7 +236,7 @@ services:
       bash -c "rm -f /workspace/nginx-html/.frontend-ready;
       exec bash /scripts/frontend_auto_watch.sh"
     environment:
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.0}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
       FRONTEND_ROOT: /workspace/frontend
       FRONTEND_SOURCE_DIR: /workspace/frontend/dev
       FRONTEND_BUILD_CONFIGURATION: dev
@@ -262,7 +264,7 @@ services:
   nginx:
     container_name: myscoutee-template-dev-nginx
     hostname: nginx
-    image: ${NGINX_IMAGE:-myscoutee-template-nginx:1.5.0-dev}
+    image: ${NGINX_IMAGE:-myscoutee-template-nginx:1.5.1-dev}
     pull_policy: build
     build:
       context: docker
@@ -270,7 +272,7 @@ services:
       additional_contexts:
         nginx-config: ../config/nginx
       args:
-        NGINX_BASE_IMAGE: ${NGINX_BASE_IMAGE:-ghcr.io/fssrepository/myscoutee-nginx:1.5.0@sha256:9ab49ea949afaee5164e828b699c102dca38a2766d7573c4f342984e8da74774}
+        NGINX_BASE_IMAGE: ${NGINX_BASE_IMAGE:-ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990}
         TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
     environment:
       AUTH_REGION_SECURITY_ENABLED: ${AUTH_REGION_SECURITY_ENABLED:-true}
@@ -298,7 +300,7 @@ services:
       frontend-sync:
         condition: service_started
   runtime-directories:
-    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-api:1.5.0-dev}
+    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-api:1.5.1-dev}
     user: 0:0
     network_mode: none
     restart: 'no'

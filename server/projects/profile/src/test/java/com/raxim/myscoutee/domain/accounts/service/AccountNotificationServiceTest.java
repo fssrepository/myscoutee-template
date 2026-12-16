@@ -28,6 +28,58 @@ class AccountNotificationServiceTest {
     private final AccountNotificationService service = new AccountNotificationService(users, mongo);
 
     @Test
+    void lateRemovalAfterChangingStoreCannotClearTheNewRegistration() {
+        var registry = new AccountDeviceService(users);
+        Users account = user("account", device("phone", "same-token"));
+        when(users.findByUserId("account")).thenReturn(Optional.of(account));
+        registry.register("account", "phone", "same-token", "huawei-native", true);
+        registry.remove("account", "phone", "same-token");
+        assertThat(account.getDevices()).hasSize(1);
+        assertThat(account.getDevices().getFirst().getHuaweiToken()).isEqualTo("same-token");
+        registry.register("account", "phone", "rotated", "android-native", true);
+        registry.remove("account", "phone", "hms:same-token");
+        assertThat(account.getDevices().getFirst().getFirebaseToken()).isEqualTo("rotated");
+        assertThat(account.getDevices().getFirst().getHuaweiToken()).isNull();
+        registry.remove("account", "phone", "");
+        assertThat(account.getDevices()).isEmpty();
+    }
+
+    @Test
+    void invalidAppleTokenCannotRemoveRotatedOrAndroidDevices() {
+        var registry = new AccountDeviceService(users);
+        Users account = user("account", device("play", "android"));
+        when(users.findByUserId("account")).thenReturn(Optional.of(account));
+        when(users.findByUserIdIn(List.of("account"))).thenReturn(List.of(account));
+        registry.register("account", "iphone", "before", "ios-native", true);
+        registry.register("account", "iphone", "after", "ios-native", true);
+        assertThat(service.removeInvalidPushTokens(List.of("account"), Set.of("ios:before")).removedTokens()).isZero();
+        assertThat(service.removeInvalidPushTokens(List.of("account"), Set.of("ios:after")).removedTokens()).isOne();
+        assertThat(account.getDevices()).extracting(Users.UserDeviceRecord::getDeviceId).containsExactly("play");
+    }
+
+    @Test
+    void storesRotatesAndCleansUpHuaweiIndependentlyOfFirebase() {
+        var registry = new AccountDeviceService(users);
+        Users account = user("account", device("play", "same-token"));
+        when(users.findByUserId("account")).thenReturn(Optional.of(account));
+        when(users.findByUserIdIn(List.of("account"))).thenReturn(List.of(account));
+        registry.register("account", "other", "old", "huawei-native", true);
+        registry.register("account", "other", "same-token", "huawei-native", true);
+        assertThat(account.getDevices()).hasSize(2);
+        var huawei = account.getDevices().getLast();
+        assertThat(huawei.hasPushToken()).isTrue();
+        assertThat(huawei.getHuaweiToken()).isEqualTo("same-token");
+        assertThat(huawei.getFirebaseToken()).isNull();
+        assertThat(service.recipients(List.of("account")).getFirst().devices().getLast().token()).isEqualTo("hms:same-token");
+        assertThat(service.removeInvalidPushTokens(List.of("account"), Set.of("hms:old")).removedTokens()).isZero();
+        assertThat(service.removeInvalidPushTokens(List.of("account"), Set.of("hms:same-token")).removedTokens()).isOne();
+        assertThat(account.getDevices().getFirst().getFirebaseToken()).isEqualTo("same-token");
+        registry.register("account", "other", "same-token", "huawei-native", true);
+        registry.remove("account", "other", "hms:same-token");
+        assertThat(account.getDevices()).hasSize(1);
+    }
+
+    @Test
     void recipientBatchReturnsDetachedValuesAndRetainsWorkspaceIdentity() {
         Users user = user("workspace-profile", device("phone", "token-before"));
         user.setAccountUserId("account");

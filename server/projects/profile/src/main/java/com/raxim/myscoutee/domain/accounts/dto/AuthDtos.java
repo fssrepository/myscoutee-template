@@ -64,19 +64,21 @@ public final class AuthDtos {
             Integer blocked,
             Integer all) {
     }
+    public record InterfaceModeRequest(String id, String interfaceMode) {}
+
     public record UserDto(String id, String name, String city, String initials, String gender,
             LocationCoordinatesDto locationCoordinates, String partitionKey, List<String> images,
             String profileStatus, String previousProfileStatus, String deletedAtIso,
             Boolean admin, Boolean operator, UserMenuCountersDto activities,
             UserNotificationPreferencesDto notificationPreferences,
-            Integer completion, String headline, String about) {}
+            Integer completion, String headline, String about, String interfaceMode) {}
 
     public record UserByIdResponseDto(String id, String name, String city, String initials, String gender,
             LocationCoordinatesDto locationCoordinates, String partitionKey, List<String> images,
             String profileStatus, String previousProfileStatus, String deletedAtIso,
             Boolean admin, Boolean operator, UserMenuCountersDto activities,
             UserNotificationPreferencesDto notificationPreferences,
-            UserMenuCountersDto counterOverrides, Integer completion, String headline, String about) {}
+            UserMenuCountersDto counterOverrides, Integer completion, String headline, String about, String interfaceMode) {}
 
     public record ProfileExtDto(UserDto profile) {}
     public record ProfileExtByIdResponseDto(ProfileExtDto profileExt, UserMenuCountersDto counterOverrides) {}

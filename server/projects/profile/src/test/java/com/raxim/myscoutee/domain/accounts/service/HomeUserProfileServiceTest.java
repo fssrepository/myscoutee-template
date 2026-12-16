@@ -44,6 +44,37 @@ class HomeUserProfileServiceTest {
 
     @AfterEach void clearSecurity() { SecurityContextHolder.clearContext(); }
 
+    @Test
+    void avatarProfileCarriesTheSavedModeAndOldProfilesStartInLite() {
+        Users member = user("active");
+        assertThat(new Users().getInterfaceMode()).isEqualTo("lite");
+        member.setInterfaceMode(null);
+        when(selected.resolveSelectedUserId("active")).thenReturn("active");
+        when(access.canCurrentActorEditProfile("active")).thenReturn(true);
+        when(users.findByUserId("active")).thenReturn(Optional.of(member));
+        when(users.updateInterfaceMode(anyString(), anyString())).thenAnswer(call -> {
+            member.setInterfaceMode(call.getArgument(1));
+            return 1L;
+        });
+        assertThat(service.loadProfileExtById("active").profileExt().profile().interfaceMode()).isEqualTo("lite");
+        for (String mode : java.util.List.of("advanced", "lite")) {
+            service.saveInterfaceMode("active", mode);
+            assertThat(service.loadProfileExtById("active").profileExt().profile().interfaceMode()).isEqualTo(mode);
+        }
+        verify(users, never()).save(any());
+    }
+
+    @Test
+    void invalidOrUnauthorizedModeCannotBeStored() {
+        assertThatThrownBy(() -> service.saveInterfaceMode("active", "invalid"))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class).hasMessageContaining("400");
+        when(selected.resolveSelectedUserId("active")).thenReturn("active");
+        when(access.canCurrentActorEditProfile("active")).thenReturn(false);
+        assertThatThrownBy(() -> service.saveInterfaceMode("active", "advanced"))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class).hasMessageContaining("403");
+        verify(users, never()).updateInterfaceMode(anyString(), anyString());
+    }
+
     @Test void minimalProfileSavePreservesUnexposedStoredFieldsAndCannotGrantPrivileges() {
         Users original = user("member");
         original.setAge(42); original.setHeadline("Retained by a future extension");
@@ -82,7 +113,7 @@ class HomeUserProfileServiceTest {
             UserDto request = new UserDto(base.id(), base.name(), base.city(), base.initials(), base.gender(),
                     base.locationCoordinates(), base.partitionKey(), base.images(), base.profileStatus(),
                     base.previousProfileStatus(), base.deletedAtIso(), base.admin(), base.operator(),
-                    base.activities(), base.notificationPreferences(), 100, text, text);
+                    base.activities(), base.notificationPreferences(), 100, text, text, "lite");
             UserDto saved = service.saveUserProfile(request);
             assertThat(saved.headline()).isEqualTo(text);
             assertThat(saved.about()).isEqualTo(text);
@@ -191,7 +222,7 @@ class HomeUserProfileServiceTest {
 
     private UserDto profile(String id, String name, LocationCoordinatesDto location, boolean admin, boolean operator) {
         return new UserDto(id, name, "City", "N", "man", location, "", List.of("/avatar.webp"),
-                "public", "", "", admin, operator, null, new UserNotificationPreferencesDto(true), null, null, null);
+                "public", "", "", admin, operator, null, new UserNotificationPreferencesDto(true), null, null, null, "lite");
     }
 
 

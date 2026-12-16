@@ -1,14 +1,15 @@
 # Template release 1.5.0
 
-The **1.5.0** candidate uses the released shared 1.5.0 dependencies and includes the session-storage and removed-class compatibility fixes. See [release notes](release-1.5.0.md). The signed Debian release remains a draft until its owner uploads the exact signed DEB and the complete asset set is verified.
+The [published 1.5.0 installer](https://github.com/fssrepository/myscoutee-template/releases/tag/v1.5.0)
+includes the client tools and the session-storage and removed-class compatibility
+fixes. See the [release notes](release-1.5.0.md).
 
 ## Signed template release 1.4.1
 
 The signed 1.4.1 candidate is installed and verified on VMware; its five images
 are published. See [release notes](release-1.4.1.md) and
 [artifact evidence](https://github.com/fssrepository/myscoutee-template/blob/9ae366ed68f93fcaad03e96b2010d07d0c1b1589/guides/qualification/evidence/RELEASE_1.4.1_20261017.json).
-The owner’s DEB upload is published; signatures, all nine asset identities and
-canonical public update discovery are verified. Use
+The original publication passed signature and update discovery checks. Use
 `MYSCOUTEE_VERSION=1.4.1` and a fresh output directory with the existing builders.
 The compatibility baseline is 1.4.0.
 
@@ -49,7 +50,7 @@ The checked-in `release-public.pem` has SPKI fingerprint
 Pin it independently. A project derived from this template owns a different key.
 No private key or CI signing secret is stored in this repository.
 
-The [1.4.0 release](https://github.com/fssrepository/myscoutee-template/releases/tag/v1.4.0) is published. Its assets include source and image identities. Installed VMware qualification and the later UI refresh retain separate artifact hashes in the qualification records.
+The [1.4.0 tag](https://github.com/fssrepository/myscoutee-template/tree/v1.4.0) preserves the source. Installed VMware qualification and the later UI refresh retain separate artifact hashes in the qualification records.
 
 The compatibility range above is the tested template range, not a universal migration policy. Older 1.0.0 installations use the documented signed-client migration path in [migrations](../../../config/packaging/migrations/README.md).
 

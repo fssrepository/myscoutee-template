@@ -9,6 +9,6 @@
     "browser": "myscoutee-qa-browser --config config/browser-session-checkpoints.json"
   },
   "devDependencies": {
-    "@fssrepository/myscoutee-qa": "1.5.0"
+    "@fssrepository/myscoutee-qa": "1.5.1"
   }
 }

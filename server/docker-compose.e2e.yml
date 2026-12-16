@@ -20,7 +20,7 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: mongodb
-    image: ${MONGODB_E2E_IMAGE:-myscoutee-template-mongodb:1.5.0-e2e}
+    image: ${MONGODB_E2E_IMAGE:-myscoutee-template-mongodb:1.5.1-e2e}
     build:
       context: docker/images/mongodb/e2e
       dockerfile: Dockerfile
@@ -73,7 +73,7 @@ services:
       retries: 30
       start_period: 2s
   minio:
-    image: ${MINIO_E2E_IMAGE:-myscoutee-template-minio:1.5.0-e2e}
+    image: ${MINIO_E2E_IMAGE:-myscoutee-template-minio:1.5.1-e2e}
     build:
       context: .
       dockerfile: docker/images/minio/Dockerfile
@@ -109,14 +109,15 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: profilemanagement
-    image: ${MYSCOUTEE_E2E_IMAGE:-myscoutee-template-api:1.5.0-e2e}
+    image: ${MYSCOUTEE_E2E_IMAGE:-myscoutee-template-api:1.5.1-e2e}
     build:
+      network: host
       context: .
       dockerfile: docker/images/profilemanagement/e2e/Dockerfile
       secrets:
         - github-packages
       args:
-        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.0}
+        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
     container_name: myscoutee-template-e2e-profilemanagement
     hostname: profilemanagement
     environment:
@@ -127,7 +128,7 @@ services:
       SPRING_DEVTOOLS_RESTART_ENABLED: 'false'
       SPRING_DEVTOOLS_ADD_PROPERTIES: 'false'
       E2E_MODE: 'true'
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.0}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
       MONGO_APP_USERNAME: guest
       MONGO_APP_PASSWORD: guest
       MONGODB_HOST: mongodb
@@ -193,7 +194,7 @@ services:
       start_period: 20s
     stop_grace_period: 30s
   nginx:
-    image: ${NGINX_E2E_IMAGE:-myscoutee-template-nginx:1.5.0-e2e}
+    image: ${NGINX_E2E_IMAGE:-myscoutee-template-nginx:1.5.1-e2e}
     build:
       context: docker/images/nginx/e2e
       dockerfile: Dockerfile
@@ -231,7 +232,7 @@ services:
       retries: 30
       start_period: 5s
   mcp:
-    image: ${MCP_E2E_IMAGE:-myscoutee-template-mcp:1.5.0-e2e}
+    image: ${MCP_E2E_IMAGE:-myscoutee-template-mcp:1.5.1-e2e}
     build:
       context: ../config/mcp
       dockerfile: ../../server/docker/images/mcp/Dockerfile

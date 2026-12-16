@@ -64,6 +64,7 @@ import com.raxim.myscoutee.domain.chat.document.ChatMessage.ChatMessageReplyReco
 import com.raxim.myscoutee.domain.chat.document.ChatMessage.ChatReadAvatarRecord;
 import com.raxim.myscoutee.domain.chat.document.Chat.SupportCaseAssigneeRecord;
 import com.raxim.myscoutee.domain.chat.document.Chat.SupportCaseRecord;
+import com.raxim.myscoutee.domain.accounts.api.PushDestination;
 import com.raxim.myscoutee.domain.chat.dto.ChatDtos.ChatDeviceDeleteRequestDto;
 import com.raxim.myscoutee.domain.chat.dto.ChatDtos.ChatDeviceUpsertRequestDto;
 import com.raxim.myscoutee.domain.chat.dto.ChatDtos.ChatDto;
@@ -785,18 +786,32 @@ public class ChatService implements com.raxim.myscoutee.domain.chat.api.ChatQuer
         return false;
     }
 
+    private static PushDestination destination(String firebaseToken, String huaweiToken) {
+        try {
+            return PushDestination.of(firebaseToken, huaweiToken);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid device push destination.");
+        }
+    }
+
     public void upsertDevice(ChatDeviceUpsertRequestDto request) {
         if (request == null) {
             return;
         }
         String userId = resolveUserId(request.userId());
         String deviceId = normalizeText(request.deviceId());
-        String firebaseToken = normalizeText(request.firebaseToken());
-        if (!StringUtils.hasText(userId) || (!StringUtils.hasText(deviceId) && !StringUtils.hasText(firebaseToken))) {
+        PushDestination destination = destination(request.firebaseToken(), request.huaweiToken());
+        if (!StringUtils.hasText(userId) || (!StringUtils.hasText(deviceId) && !StringUtils.hasText(destination.token()))) {
             return;
         }
 
-        accountDevices.register(userId, deviceId, firebaseToken, request.platform(), request.notificationsEnabled());
+        String platform = normalizeText(request.platform());
+        if (PushDestination.HUAWEI_PLATFORM.equals(platform) != (destination.provider() == PushDestination.Provider.HUAWEI)
+                || (PushDestination.IOS_PLATFORM.equals(platform)
+                    && PushDestination.deliveryAddress(platform, destination.token()).length() > 8192)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Device platform and push provider do not match.");
+        }
+        accountDevices.register(userId, deviceId, destination.token(), platform, request.notificationsEnabled());
     }
 
     public void deleteDevice(ChatDeviceDeleteRequestDto request) {
@@ -808,12 +823,12 @@ public class ChatService implements com.raxim.myscoutee.domain.chat.api.ChatQuer
             return;
         }
         String deviceId = normalizeText(request.deviceId());
-        String firebaseToken = normalizeText(request.firebaseToken());
-        if (!StringUtils.hasText(deviceId) && !StringUtils.hasText(firebaseToken)) {
+        PushDestination destination = destination(request.firebaseToken(), request.huaweiToken());
+        if (!StringUtils.hasText(deviceId) && !StringUtils.hasText(destination.token())) {
             return;
         }
 
-        accountDevices.remove(userId, deviceId, firebaseToken);
+        accountDevices.remove(userId, deviceId, destination.address());
     }
 
     private ChatDocumentsSnapshot requireChat(String chatId, String userId) {

@@ -9,6 +9,14 @@ BUILD_LOG_FILE="${BUILD_LOG_FILE:-}"
 BUILD_FRONTEND_ROOT="${BUILD_FRONTEND_ROOT:-}"
 SOURCE_SYNC_DEBOUNCE_SECONDS="${SOURCE_SYNC_DEBOUNCE_SECONDS:-1}"
 SOURCE_SYNC_EXCLUDE_REGEX="(^${SOURCE_FRONTEND_ROOT}/(local|dev|e2e|docs|prod|out-tsc|\\.agent)(/|$))|(/(node_modules|dist|\\.angular|\\.git)(/|$))"
+# --exclude filters events, but recursive inotifywait still allocates a watch
+# for each directory unless it is explicitly pruned with @path.
+source_watch_paths=("${SOURCE_FRONTEND_ROOT}")
+source_copy_excludes=()
+for directory in node_modules local dev e2e docs prod out-tsc .angular .git .agent dist; do
+  source_watch_paths+=("@${SOURCE_FRONTEND_ROOT}/${directory}")
+  source_copy_excludes+=("--exclude=/${directory}")
+done
 TEMP_BUILD_ROOT_CREATED="false"
 BUILD_OUTPUT_DIR=""
 
@@ -107,17 +115,7 @@ initialize_build_workspace() {
 }
 
 sync_source_frontend_into_build_workspace() {
-  rsync -a --delete \
-    --exclude '/node_modules' \
-    --exclude '/local' \
-    --exclude '/dev' \
-    --exclude '/e2e' \
-    --exclude '/docs' \
-    --exclude '/prod' \
-    --exclude '/out-tsc' \
-    --exclude '/.angular' \
-    --exclude '/.git' \
-    --exclude '/.agent' \
+  rsync -a --delete "${source_copy_excludes[@]}" \
     "${SOURCE_FRONTEND_ROOT}/" "${BUILD_FRONTEND_ROOT}/"
 
   rm -rf "${BUILD_FRONTEND_ROOT}/node_modules"
@@ -188,26 +186,28 @@ wait_for_source_quiet_period() {
   while inotifywait -q -r -t "${SOURCE_SYNC_DEBOUNCE_SECONDS}" \
     -e create,delete,modify,move \
     --exclude "${SOURCE_SYNC_EXCLUDE_REGEX}" \
-    "${SOURCE_FRONTEND_ROOT}" >/dev/null 2>&1; do
+    "${source_watch_paths[@]}" >/dev/null; do
     :
   done
 }
 
 watch_frontend_source_changes() {
   if ! command -v inotifywait >/dev/null 2>&1; then
-    echo "Source watch skipped: inotifywait is not available." >&2
-    return 0
+    echo "Source watch requires inotifywait." >&2
+    return 1
   fi
 
   echo "Watching frontend source at ${SOURCE_FRONTEND_ROOT} ..."
   while inotifywait -q -r -e create,delete,modify,move \
     --exclude "${SOURCE_SYNC_EXCLUDE_REGEX}" \
-    "${SOURCE_FRONTEND_ROOT}" >/dev/null 2>&1; do
+    "${source_watch_paths[@]}" >/dev/null; do
     wait_for_source_quiet_period
     echo "Syncing frontend source into temp build workspace..."
     sync_source_frontend_into_build_workspace
     apply_build_workspace_overrides
   done
+  echo "Source watcher stopped unexpectedly." >&2
+  return 1
 }
 
 list_child_pids() {

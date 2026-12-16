@@ -7,6 +7,19 @@ spring:
   main:
     allow-bean-definition-overriding: true
 
+# Raise each build only after it becomes available to all users on that channel.
+mobile:
+  build:
+    apk: ${MOBILE_APK_BUILD:0}
+    play: ${MOBILE_PLAY_BUILD:0}
+    huawei: ${MOBILE_HUAWEI_BUILD:0}
+    ios: ${MOBILE_IOS_BUILD:0}
+
+huawei:
+  push:
+    client-id: ${HUAWEI_PUSH_CLIENT_ID:}
+    client-secret: ${HUAWEI_PUSH_CLIENT_SECRET:}
+
 auth:
   # -1 disables the concurrent-session cap; positive values set the maximum.
   max-active-sessions: ${AUTH_MAX_ACTIVE_SESSIONS:-1}

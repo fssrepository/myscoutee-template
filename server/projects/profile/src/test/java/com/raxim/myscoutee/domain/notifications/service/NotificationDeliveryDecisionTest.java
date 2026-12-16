@@ -316,6 +316,149 @@ class NotificationDeliveryDecisionTest {
         return producer;
     }
 
+    @Test
+    @org.junit.jupiter.api.Tag("standard")
+    void oneAccountReceivesDistinctAppleAndroidAndHuaweiPushes() {
+        config.setFirebaseEnabled(true);
+        var account = user("viewer", device("play", "android", true));
+        when(users.findByUserId("viewer")).thenReturn(Optional.of(account));
+        when(users.findByUserIdIn(List.of("viewer"))).thenReturn(List.of(account));
+        var registry = new com.raxim.myscoutee.domain.accounts.service.AccountDeviceService(users);
+        registry.register("viewer", "iphone", "apple", "ios-native", true);
+        registry.register("viewer", "huawei", "huawei", "huawei-native", true);
+        var huawei = mock(HuaweiPushDelivery.class);
+        when(huawei.available()).thenReturn(true);
+        var producer = producer();
+        producer.setHuaweiPushDelivery(huawei);
+        var item = producer.enqueue(intent(List.of("viewer"))).orElseThrow();
+        item.setDeliveryStrategy("direct");
+        assertThat(item.getFirebaseDevices().get("viewer")).hasSize(3)
+                .containsEntry("iphone", NotificationOutboxService.sha256("ios:apple"));
+        when(gateway.sendAll(anyList(), anyList())).thenReturn(FirebaseBatchSendResult.allSuccessful(1));
+        when(gateway.sendMulticast(any(), anyList())).thenReturn(FirebaseBatchSendResult.allSuccessful(1));
+        var worker = worker(item);
+        worker.setHuaweiPushDelivery(huawei);
+        worker.processDueNotifications();
+        verify(gateway).sendAll(anyList(), eq(List.of("android")));
+        verify(gateway).sendMulticast(any(), eq(List.of("ios:apple")));
+        verify(huawei).send(eq(List.of("huawei")), anyString(), anyString());
+        registry.remove("viewer", "iphone", "apple");
+        assertThat(account.getDevices()).extracting(Users.UserDeviceRecord::getDeviceId)
+                .containsExactly("play", "huawei");
+    }
+
+    @Test
+    @org.junit.jupiter.api.Tag("standard")
+    void legacyFirebaseQueueNeverRetargetsNewHuaweiDevices() {
+        config.setFirebaseEnabled(true);
+        var item = queued(true, Map.of("viewer", Map.of()));
+        item.setFirebaseDeliveryRequested(null);
+        var phone = device("huawei", null, true);
+        phone.setHuaweiToken("b");
+        when(users.findByUserIdIn(List.of("viewer"))).thenReturn(List.of(user("viewer",
+                device("play", "a", true), phone)));
+        when(gateway.sendAll(anyList(), anyList())).thenReturn(FirebaseBatchSendResult.allSuccessful(1));
+        var huawei = mock(HuaweiPushDelivery.class);
+        var worker = worker(item);
+        worker.setHuaweiPushDelivery(huawei);
+        worker.processDueNotifications();
+        verify(gateway).sendAll(anyList(), eq(List.of("a")));
+        org.mockito.Mockito.verifyNoInteractions(huawei);
+    }
+
+    @Test
+    @org.junit.jupiter.api.Tag("standard")
+    void retryDoesNotRepeatFirebaseAfterHuaweiFailure() {
+        String firebaseHash = NotificationOutboxService.sha256("same-token");
+        var plan = Map.of("viewer", Map.of("play", firebaseHash,
+                "huawei", NotificationOutboxService.sha256("hms:same-token")));
+        NotificationOutboxItem item = queued(true, plan);
+        var phone = device("huawei", null, true);
+        phone.setHuaweiToken("same-token");
+        when(users.findByUserIdIn(List.of("viewer"))).thenReturn(List.of(user("viewer",
+                device("play", "same-token", true), phone)));
+        when(gateway.sendAll(anyList(), anyList())).thenReturn(FirebaseBatchSendResult.allSuccessful(1));
+        var huawei = mock(HuaweiPushDelivery.class);
+        when(huawei.send(anyList(), anyString(), anyString())).thenThrow(new IllegalStateException("temporary"))
+                .thenReturn(java.util.Set.of());
+        var worker = worker(item);
+        worker.setHuaweiPushDelivery(huawei);
+        worker.processDueNotifications();
+        assertThat(completionUpdates()).anySatisfy(update -> assertThat(update.getString("status")).isEqualTo("pending"));
+        item.setTokenSuccessCount(1);
+        when(mongo.getCollectionName(NotificationOutboxItem.class)).thenReturn("notificationOutbox");
+        when(mongo.findOne(any(Query.class), eq(Document.class), eq("notificationOutbox")))
+                .thenReturn(new Document("completedPushHashes", List.of(firebaseHash)));
+        ReflectionTestUtils.setField(worker, "lastScheduledPollAt", Instant.EPOCH);
+        worker.processDueNotifications();
+        verify(gateway, times(1)).sendAll(anyList(), eq(List.of("same-token")));
+        verify(huawei, times(2)).send(eq(List.of("same-token")), anyString(), anyString());
+        assertThat(item.getFirebaseDevices()).isEqualTo(plan);
+        assertThat(completionUpdates()).anySatisfy(update -> {
+            assertThat(update.getString("status")).isEqualTo("sent");
+            assertThat(update.getInteger("tokenSuccessCount")).isEqualTo(2);
+        });
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"true,false", "false,true", "true,true", "false,false"})
+    @org.junit.jupiter.api.Tag("standard")
+    void activationSelectsOnlyTheConfiguredDeliveryProviders(boolean firebase, boolean hms) {
+        config.setFirebaseEnabled(firebase);
+        var phone = device("huawei", null, true);
+        phone.setHuaweiToken("b");
+        when(users.findByUserIdIn(anyList())).thenReturn(List.of(user("viewer",
+                device("play", "a", true), phone)));
+        var producer = producer();
+        HuaweiPushDelivery huawei = mock(HuaweiPushDelivery.class);
+        when(huawei.available()).thenReturn(hms);
+        producer.setHuaweiPushDelivery(huawei);
+        var item = producer.enqueue(intent(List.of("viewer"))).orElseThrow();
+        var plan = item.getFirebaseDevices().get("viewer");
+        assertThat(plan.containsKey("play")).isEqualTo(firebase);
+        assertThat(plan.containsKey("huawei")).isEqualTo(hms);
+        assertThat(item.getFirebaseDeliveryRequested()).isEqualTo(firebase || hms);
+    }
+
+    @Test
+    @org.junit.jupiter.api.Tag("standard")
+    void firebaseOutageStillDeliversHuaweiAndDoesNotReplayIt() {
+        var item = queued(true, Map.of("viewer", Map.of(
+                "play", NotificationOutboxService.sha256("a"),
+                "huawei", NotificationOutboxService.sha256("hms:b"))));
+        item.setDeliveryStrategy("multicast");
+        var phone = device("huawei", null, true);
+        phone.setHuaweiToken("b");
+        when(users.findByUserIdIn(List.of("viewer"))).thenReturn(List.of(user("viewer",
+                device("play", "a", true), phone)));
+        when(gateway.sendMulticast(any(), eq(List.of("a")))).thenThrow(new IllegalStateException("temporary"))
+                .thenReturn(FirebaseBatchSendResult.allSuccessful(1));
+        var huawei = mock(HuaweiPushDelivery.class);
+        var worker = worker(item);
+        worker.setHuaweiPushDelivery(huawei);
+        worker.processDueNotifications();
+        ArgumentCaptor<Update> updates = ArgumentCaptor.forClass(Update.class);
+        verify(mongo, atLeastOnce()).updateFirst(any(Query.class), updates.capture(), eq(NotificationOutboxItem.class));
+        var saved = updates.getAllValues().stream().map(update -> update.getUpdateObject().get("$addToSet", Document.class))
+                .filter(java.util.Objects::nonNull).findFirst().orElseThrow();
+        var added = (Update.Modifier) saved.get("completedPushHashes");
+        assertThat(added.getKey()).isEqualTo("$each");
+        var hashes = List.of((Object[]) added.getValue());
+        assertThat(hashes).containsExactly(NotificationOutboxService.sha256("hms:b"));
+        item.setTokenSuccessCount(1);
+        when(mongo.getCollectionName(NotificationOutboxItem.class)).thenReturn("notificationOutbox");
+        when(mongo.findOne(any(Query.class), eq(Document.class), eq("notificationOutbox")))
+                .thenReturn(new Document("completedPushHashes", hashes));
+        ReflectionTestUtils.setField(worker, "lastScheduledPollAt", Instant.EPOCH);
+        worker.processDueNotifications();
+        verify(gateway, times(2)).sendMulticast(any(), eq(List.of("a")));
+        verify(huawei, times(1)).send(eq(List.of("b")), anyString(), anyString());
+        assertThat(completionUpdates()).anySatisfy(update -> {
+            assertThat(update.getString("status")).isEqualTo("sent");
+            assertThat(update.getInteger("tokenSuccessCount")).isEqualTo(2);
+        });
+    }
+
     private NotificationOutboxWorkerService worker(NotificationOutboxItem item) {
         when(mongo.exists(any(Query.class), eq(NotificationOutboxItem.class))).thenReturn(true);
         when(mongo.find(any(Query.class), eq(NotificationOutboxItem.class))).thenReturn(List.of(item));

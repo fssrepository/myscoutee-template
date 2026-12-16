@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -18,6 +19,7 @@ import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.UserDeleteRequestDto;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.DemoUserListItemDto;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.ProfileExtDto;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.ProfileExtByIdResponseDto;
+import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.InterfaceModeRequest;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.UserDto;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.UserLocationEligibilityResponseDto;
 import com.raxim.myscoutee.domain.accounts.dto.AuthDtos.UserLogoutRequestDto;
@@ -92,6 +94,16 @@ public class AuthController {
     @PostMapping("/me/realtime/long-poll")
     public UserRealtimeLongPollResponseDto queryRealtimeSnapshot(@RequestBody UserRealtimeLongPollRequestDto request) {
         return homeUserProfileService.queryRealtimeSnapshot(request);
+    }
+
+    @PatchMapping("/me/profile")
+    @RequiresPolicy(
+            key = AccessPolicyKeys.USER_PROFILE_EDIT,
+            subject = "#request?.id()",
+            resourceId = "#request?.id()",
+            skipWhenAuthenticationOptional = true)
+    public void saveInterfaceMode(@RequestBody InterfaceModeRequest request) {
+        homeUserProfileService.saveInterfaceMode(request.id(), request.interfaceMode());
     }
 
     @PostMapping("/me/profile")

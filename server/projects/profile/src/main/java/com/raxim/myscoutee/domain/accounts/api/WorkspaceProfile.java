@@ -20,8 +20,12 @@ public interface WorkspaceProfile extends DiscoveryProfile, EmailProfile, AssetP
         String getLastRegisteredAtIso();
         Boolean getNotificationsEnabled();
         String getFirebaseToken();
+        String getHuaweiToken();
+        default String pushAddress() {
+            return PushDestination.of(getFirebaseToken(), getHuaweiToken()).address();
+        }
         @Override default boolean hasPushToken() {
-            String token = getFirebaseToken();
+            String token = pushAddress();
             return token != null && org.springframework.util.StringUtils.hasText(token.trim());
         }
     }

@@ -26,3 +26,10 @@ configuration and uploads are not migration targets.
 Mongo regression for a unique disposable test database on the running runtime.
 Its ordinary mode also checks pinned inputs against the selected current seed.
 The actual installed artifact still requires deployment qualification.
+
+## 020 — profile interface mode
+
+The ordered package runner initializes `users.interfaceMode` to `lite`
+where the field is absent or null. The update preserves explicit choices,
+including `advanced`, even when retried. Older profiles also read as Lite
+before migration. New accounts and demo profiles start in Lite.

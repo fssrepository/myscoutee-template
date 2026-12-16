@@ -205,6 +205,7 @@ public class ChatsController {
                         request.deviceId(),
                         request.platform(),
                         request.firebaseToken(),
+                        request.huaweiToken(),
                         request.notificationsEnabled()));
     }
 
@@ -218,8 +219,8 @@ public class ChatsController {
                 ? new ChatDeviceDeleteRequestDto(
                         request.userId() == null ? userId : request.userId(),
                         request.deviceId(),
-                        request.firebaseToken())
-                : new ChatDeviceDeleteRequestDto(userId, deviceId, firebaseToken);
+                        request.firebaseToken(), request.huaweiToken())
+                : new ChatDeviceDeleteRequestDto(userId, deviceId, firebaseToken, null);
         chatService.deleteDevice(resolvedRequest);
     }
 

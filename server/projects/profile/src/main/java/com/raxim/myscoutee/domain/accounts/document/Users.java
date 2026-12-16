@@ -103,6 +103,16 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
     private List<ProfileDetailGroupRecord> profileDetails = new ArrayList<>();
     private UserImpressionsRecord impressions;
     private String status;
+    private String interfaceMode = "lite";
+
+    public String getInterfaceMode() {
+        return "advanced".equals(interfaceMode) ? "advanced" : "lite";
+    }
+
+    public void setInterfaceMode(String interfaceMode) {
+        this.interfaceMode = interfaceMode;
+    }
+
     private String profileStatus;
     private String previousProfileStatus;
     public record ProfileSupportWork(@org.springframework.data.mongodb.core.mapping.Field("id") String id, String adminUserId, String adminName, String adminInitials, String text) {}
@@ -753,6 +763,7 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
         private String deviceId;
         private String platform;
         private String firebaseToken;
+        private String huaweiToken;
         private Boolean notificationsEnabled;
         private String lastRegisteredAtIso;
         private String lastSeenAtIso;
@@ -772,6 +783,9 @@ public class Users implements com.raxim.myscoutee.domain.accounts.api.WorkspaceP
         public void setPlatform(String platform) {
             this.platform = platform;
         }
+
+        public String getHuaweiToken() { return huaweiToken; }
+        public void setHuaweiToken(String token) { huaweiToken = token; }
 
         public String getFirebaseToken() {
             return firebaseToken;

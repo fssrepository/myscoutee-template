@@ -5,10 +5,12 @@ profiles, chat, calls, notifications and reusable UI components.
 
 ## Downloads
 
+[1.5.1 partial update and mobile setup](guides/releases/v1.5.1.md)
+
 ### Installer
 
-The current installer release is **1.4.1**. Download the Debian package and
-client tools from [MyScoutee Template Releases](https://github.com/fssrepository/myscoutee-template/releases/tag/v1.4.1).
+[Download the signed 1.5.0 Debian installer](https://github.com/fssrepository/myscoutee-template/releases/tag/v1.5.0).
+It includes the client tools under `/usr/share/myscoutee-template/`.
 
 ### Documentation
 
@@ -19,7 +21,7 @@ client tools from [MyScoutee Template Releases](https://github.com/fssrepository
 | Shared components | [MyScoutee Components Guide (PDF)](https://github.com/fssrepository/myscoutee-components/blob/master/guides/publication/manuals/MyScoutee_Components_Guide_EN.pdf) |
 | Frontend | [Frontend repository](https://github.com/fssrepository/myscoutee-template-frontend) · [Live demo](https://fssrepository.github.io/myscoutee-template-frontend/) |
 | Native nginx | [Implementation and tests](https://github.com/fssrepository/myscoutee-nginx) · [Guide (PDF)](https://github.com/fssrepository/myscoutee-nginx/blob/master/output/pdf/MyScoutee_Nginx_Guide.pdf) |
-| Releases | [Release notes](guides/development/reference/release-1.4.1.md) · [Build and signing guide](guides/development/reference/release-building.md) |
+| Releases | [Release notes](guides/development/reference/release-1.5.0.md) · [Build and signing guide](guides/development/reference/release-building.md) |
 | Project | [GitHub Project](https://github.com/users/fssrepository/projects/6) · [Roadmap](https://github.com/fssrepository/myscoutee-roadmap) |
 | Implementation | [Implementation checklist](tests/qa/QA_MATRIX.csv) |
 
@@ -50,7 +52,7 @@ base images are pinned to the released 1.5.0 digests. Application installer
 releases have their own version history.
 
 Java dependencies come from
-[MyScoutee Base GitHub Packages](https://github.com/fssrepository/myscoutee-base/releases/tag/v1.5.0),
+[MyScoutee Base GitHub Packages](https://github.com/fssrepository/myscoutee-base/packages/3338318?version=1.5.0),
 including the compatible `com.raxim.myscoutee.base:platform:1.5.0` BOM. Put `gpr.user` and
 `gpr.key` in your private `~/.gradle/gradle.properties`; the token needs
 `read:packages`. CI can instead provide `GITHUB_ACTOR` and `GITHUB_TOKEN`.

@@ -33,6 +33,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import com.raxim.myscoutee.domain.accounts.api.PushDestination;
 import com.raxim.myscoutee.domain.platform.api.FirebasePushDelivery;
 import com.raxim.myscoutee.domain.platform.api.FirebasePushDelivery.PushMessage;
 import com.raxim.myscoutee.domain.platform.api.FirebasePushDelivery.PushMulticast;
@@ -72,6 +73,13 @@ public class NotificationOutboxWorkerService {
     private final RedisStreamRetentionService redisStreamRetentionService;
     private final OperationalTelemetry adminTelemetryService;
     private final FirebasePushDelivery firebaseMessagingGateway;
+    private HuaweiPushDelivery huawei;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setHuaweiPushDelivery(HuaweiPushDelivery huawei) {
+        this.huawei = huawei;
+    }
+
     private final int batchSize;
     private final int firebaseChunkSize;
     private final int maxRetries;
@@ -455,19 +463,81 @@ public class NotificationOutboxWorkerService {
             return new DeliveryResult(1, 0, Set.of());
         }
         List<String> recipientUserIds = deliveryRecipientUserIds(item);
-        if (recipientUserIds.isEmpty()) {
-            return new DeliveryResult(0, 0, Set.of());
-        }
-        List<Recipient> users = accounts.recipients(recipientUserIds);
+        List<Recipient> users = recipientUserIds.isEmpty() ? List.of() : accounts.recipients(recipientUserIds);
         List<TokenRegistration> registrations = tokenRegistrations(item, users);
-        if (registrations.isEmpty()) {
-            return new DeliveryResult(0, 0, Set.of());
+        int success = item.getTokenSuccessCount() == null ? 0 : item.getTokenSuccessCount();
+        int failure = item.getTokenFailureCount() == null ? 0 : item.getTokenFailureCount();
+        if (success + failure > 0) {
+            Set<String> completed = completedDestinations(item);
+            registrations.removeIf(device -> completed.contains(NotificationOutboxService.sha256(device.token())));
         }
-        DeliveryResult result = DELIVERY_STRATEGY_DIRECT.equals(safeText(item.getDeliveryStrategy()))
-                ? deliverDirect(item, registrations)
-                : deliverMulticast(item, registrations);
-        removeInvalidTokens(users, result.invalidTokens());
-        return result;
+
+        Map<PushDestination.Provider, List<TokenRegistration>> groups =
+                new java.util.EnumMap<>(PushDestination.Provider.class);
+        for (TokenRegistration registration : registrations) {
+            var provider = PushDestination.fromAddress(registration.token()).provider();
+            groups.computeIfAbsent(provider, ignored -> new ArrayList<>()).add(registration);
+        }
+        RuntimeException failureToSend = null;
+        int remaining = registrations.size();
+        for (var group : groups.entrySet()) {
+            List<TokenRegistration> devices = group.getValue();
+            for (int start = 0; start < devices.size(); start += firebaseChunkSize) {
+                var chunk = devices.subList(start, Math.min(start + firebaseChunkSize, devices.size()));
+                DeliveryResult result;
+                try {
+                    result = group.getKey() == PushDestination.Provider.HUAWEI
+                            ? deliverHuawei(item, chunk) : deliverFirebase(item, chunk);
+                } catch (RuntimeException unavailable) {
+                    if (Thread.currentThread().isInterrupted()) throw unavailable;
+                    // Keep the other provider independent. Retry only unfinished destinations.
+                    failureToSend = unavailable;
+                    break;
+                }
+                success += result.successCount();
+                failure += result.failureCount();
+                remaining -= chunk.size();
+                if (remaining > 0) checkpoint(item, chunk, success, failure);
+                removeInvalidTokens(users, result.invalidTokens());
+            }
+        }
+        if (failureToSend != null) throw failureToSend;
+        return new DeliveryResult(success, failure, Set.of());
+    }
+
+    private DeliveryResult deliverHuawei(NotificationOutboxItem item, List<TokenRegistration> chunk) {
+        Map<String, String> payload = payloadFor(item);
+        String title = firstNonBlank(item.getTitle(), payload.get("title"));
+        String body = firstNonBlank(item.getBody(), payload.get("body"), "You have a new notification.");
+        var tokens = chunk.stream().map(device -> PushDestination.fromAddress(device.token()).token()).toList();
+        var invalid = huawei.send(tokens, title, body);
+        Set<String> rejected = new LinkedHashSet<>();
+        invalid.forEach(token -> rejected.add(PushDestination.of(null, token).address()));
+        return new DeliveryResult(chunk.size() - invalid.size(), invalid.size(), rejected);
+    }
+
+    // Keep the original device plan immutable. Only mixed or multi-batch deliveries
+    // need a receipt before starting the next independently retryable request.
+    private void checkpoint(NotificationOutboxItem item, List<TokenRegistration> completed, int success, int failure) {
+        Query lease = Query.query(Criteria.where("_id").is(item.getId())
+                .and("status").is(NotificationOutboxItem.STATUS_RUNNING).and("lockedUntil").is(item.getLockedUntil()));
+        Update progress = new Update().set("tokenSuccessCount", success).set("tokenFailureCount", failure);
+        progress.addToSet("completedPushHashes").each(completed.stream()
+                .map(device -> NotificationOutboxService.sha256(device.token())).toArray());
+        if (mongoTemplate.updateFirst(lease, progress, NotificationOutboxItem.class).getMatchedCount() != 1) {
+            throw new IllegalStateException("Push delivery lease expired");
+        }
+    }
+
+    private Set<String> completedDestinations(NotificationOutboxItem item) {
+        Query query = Query.query(Criteria.where("_id").is(item.getId()));
+        query.fields().include("completedPushHashes");
+        var progress = mongoTemplate.findOne(query, org.bson.Document.class,
+                mongoTemplate.getCollectionName(NotificationOutboxItem.class));
+        if (progress == null || !progress.containsKey("completedPushHashes")) {
+            throw new IllegalStateException("Push delivery checkpoint unavailable");
+        }
+        return Set.copyOf(progress.getList("completedPushHashes", String.class));
     }
 
     List<String> deliveryRecipientUserIds(NotificationOutboxItem item) {
@@ -493,38 +563,20 @@ public class NotificationOutboxWorkerService {
                 .toList();
     }
 
-    private DeliveryResult deliverDirect(NotificationOutboxItem item, List<TokenRegistration> registrations) {
-        int success = 0;
-        int failure = 0;
-        LinkedHashSet<String> invalidTokens = new LinkedHashSet<>();
-        for (int index = 0; index < registrations.size(); index += firebaseChunkSize) {
-            List<TokenRegistration> chunk = registrations.subList(index, Math.min(index + firebaseChunkSize, registrations.size()));
-            List<PushMessage> messages = chunk.stream()
-                    .map(registration -> buildTokenMessage(item, registration.token()))
-                    .toList();
-            FirebaseBatchSendResult response = firebaseMessagingGateway.sendAll(
-                    messages,
-                    chunk.stream().map(TokenRegistration::token).toList());
-            success += response.successCount();
-            failure += response.failureCount();
-            collectInvalidTokens(chunk, response, invalidTokens);
+    private DeliveryResult deliverFirebase(NotificationOutboxItem item, List<TokenRegistration> chunk) {
+        List<String> tokens = chunk.stream().map(TokenRegistration::token).toList();
+        FirebaseBatchSendResult response;
+        // The iOS presentation is identical for the group, including direct sends.
+        if (PushDestination.fromAddress(tokens.getFirst()).provider() != PushDestination.Provider.IOS
+                && DELIVERY_STRATEGY_DIRECT.equals(safeText(item.getDeliveryStrategy()))) {
+            List<PushMessage> messages = tokens.stream().map(token -> buildTokenMessage(item, token)).toList();
+            response = firebaseMessagingGateway.sendAll(messages, tokens);
+        } else {
+            response = firebaseMessagingGateway.sendMulticast(buildMessage(item, tokens), tokens);
         }
-        return new DeliveryResult(success, failure, invalidTokens);
-    }
-
-    private DeliveryResult deliverMulticast(NotificationOutboxItem item, List<TokenRegistration> registrations) {
-        int success = 0;
-        int failure = 0;
         LinkedHashSet<String> invalidTokens = new LinkedHashSet<>();
-        for (int index = 0; index < registrations.size(); index += firebaseChunkSize) {
-            List<TokenRegistration> chunk = registrations.subList(index, Math.min(index + firebaseChunkSize, registrations.size()));
-            List<String> tokens = chunk.stream().map(TokenRegistration::token).toList();
-            FirebaseBatchSendResult response = firebaseMessagingGateway.sendMulticast(buildMessage(item, tokens), tokens);
-            success += response.successCount();
-            failure += response.failureCount();
-            collectInvalidTokens(chunk, response, invalidTokens);
-        }
-        return new DeliveryResult(success, failure, invalidTokens);
+        collectInvalidTokens(chunk, response, invalidTokens);
+        return new DeliveryResult(response.successCount(), response.failureCount(), invalidTokens);
     }
 
     private void collectInvalidTokens(
@@ -629,7 +681,10 @@ public class NotificationOutboxWorkerService {
                     continue;
                 }
                 String token = safeText(device.token());
-                if (item.getFirebaseDeliveryRequested() != null) {
+                if (item.getFirebaseDeliveryRequested() == null) {
+                    // Older outbox records predate Huawei and can only target Firebase registrations.
+                    if (PushDestination.fromAddress(token).provider() != PushDestination.Provider.FIREBASE) continue;
+                } else {
                     Map<String, String> planned = item.getFirebaseDevices() == null ? Map.of()
                             : item.getFirebaseDevices().getOrDefault(userId, Map.of());
                     // Resolve only the saved registration; a revoke/rotation cannot retarget old work.
@@ -663,6 +718,7 @@ public class NotificationOutboxWorkerService {
         Update update = new Update()
                 .set("status", NotificationOutboxItem.STATUS_SENT)
                 .set("pendingCounterTracked", false)
+                .unset("completedPushHashes")
                 .set("sentDate", nowIso)
                 .set("updatedDate", nowIso)
                 .set("tokenSuccessCount", result.successCount())

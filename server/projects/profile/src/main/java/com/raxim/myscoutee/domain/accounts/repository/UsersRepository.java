@@ -13,6 +13,10 @@ public interface UsersRepository extends MongoRepository<Users, String> {
     long updateIntegrationAccess(String userId, long expectedRevision,
             com.raxim.myscoutee.domain.integrations.dto.IntegrationAccess value);
 
+    @Query("{ 'userId': ?0 }")
+    @org.springframework.data.mongodb.repository.Update("{ '$set': { 'interfaceMode': ?1 } }")
+    long updateInterfaceMode(String userId, String interfaceMode);
+
     Optional<Users> findByUserId(String userId);
     Optional<Users> findFirstByEmail(String email);
     Optional<Users> findFirstByFirebaseUid(String firebaseUid);

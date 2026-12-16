@@ -1,4 +1,4 @@
-ARG NGINX_BASE_IMAGE=ghcr.io/fssrepository/myscoutee-nginx:1.5.0@sha256:9ab49ea949afaee5164e828b699c102dca38a2766d7573c4f342984e8da74774
+ARG NGINX_BASE_IMAGE=ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990
 FROM ${NGINX_BASE_IMAGE}
 COPY --from=nginx-config http/public-routes.map /etc/nginx/public-routes.map
 COPY conf/mongodb/myscoutee_db/countryPartitions.json /etc/nginx/countryPartitions.json

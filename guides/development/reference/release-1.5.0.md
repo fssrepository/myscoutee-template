@@ -41,6 +41,6 @@ replacement has not been installed on VMware. KVM runtime qualification was not
 performed because the local libvirt service was unavailable. No manual browser
 checklist completion is claimed.
 
-The backend release remains a draft pending the owner's DEB upload. Upload the
-exact file identified by the signed manifest; publish only after all files listed
-in `RELEASE.json` have been verified. Signing keys are kept outside the repository.
+The [signed installer](https://github.com/fssrepository/myscoutee-template/releases/tag/v1.5.0)
+includes the client tools under `/usr/share/myscoutee-template/`. The published
+checksums, signatures and Java update discovery have been verified.

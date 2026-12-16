@@ -3,6 +3,7 @@
     "_id": {
       "$oid": "100000000000000000000001"
     },
+    "interfaceMode": "lite",
     "userId": "100000000000000000000001",
     "syncKey": "template-user-1",
     "name": "Alex Morgan",
@@ -33,6 +34,7 @@
     "_id": {
       "$oid": "100000000000000000000002"
     },
+    "interfaceMode": "lite",
     "userId": "100000000000000000000002",
     "syncKey": "template-user-2",
     "name": "Sam Taylor",
@@ -63,6 +65,7 @@
     "_id": {
       "$oid": "100000000000000000000003"
     },
+    "interfaceMode": "lite",
     "userId": "100000000000000000000003",
     "syncKey": "template-user-3",
     "name": "Template Admin",
@@ -95,6 +98,7 @@
     "_id": {
       "$oid": "100000000000000000000004"
     },
+    "interfaceMode": "lite",
     "userId": "100000000000000000000004",
     "syncKey": "template-user-4",
     "name": "Template Operator",

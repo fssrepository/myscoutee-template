@@ -21,6 +21,7 @@ import org.springframework.data.mongodb.core.aggregation.AggregationUpdate;
 import com.raxim.myscoutee.domain.platform.api.AuthenticationMode;
 import com.raxim.myscoutee.domain.accounts.api.AccountNotifications.Recipient;
 import com.raxim.myscoutee.domain.accounts.api.AccountNotifications.Device;
+import com.raxim.myscoutee.domain.accounts.api.PushDestination;
 import com.raxim.myscoutee.domain.accounts.api.AccountNotifications;
 import com.raxim.myscoutee.domain.chat.api.ChatPresence;
 import org.slf4j.Logger;
@@ -75,6 +76,13 @@ public class NotificationOutboxService implements com.raxim.myscoutee.domain.not
     private DeploymentBranding deploymentBrandingResolver;
     private MongoTemplate mongoTemplate;
     private AuthenticationMode configProperties;
+    private HuaweiPushDelivery huawei;
+
+    @Autowired(required = false)
+    void setHuaweiPushDelivery(HuaweiPushDelivery huawei) {
+        this.huawei = huawei;
+    }
+
     private AccountNotifications accounts;
     private ChatPresence chatWebSocketSessionRegistry;
 
@@ -338,8 +346,11 @@ public class NotificationOutboxService implements com.raxim.myscoutee.domain.not
         item.setRecipientScope(firstNonBlank(intent.recipientScope(), "users"));
         item.setRecipientUserIds(recipientUserIds);
         item.setDeliveryStrategy(deliveryStrategy);
-        item.setFirebaseDeliveryRequested(configProperties != null && configProperties.isFirebaseEnabled());
-        item.setFirebaseDevices(snapshotFirebaseDevices(item, recipientUserIds, recipientProfiles));
+        // Preserve the deployed outbox format. Topics are Firebase-only.
+        boolean firebase = configProperties != null && configProperties.isFirebaseEnabled();
+        boolean hms = huawei != null && huawei.available() && !DELIVERY_STRATEGY_TOPIC.equals(deliveryStrategy);
+        item.setFirebaseDeliveryRequested(firebase || hms);
+        item.setFirebaseDevices(snapshotFirebaseDevices(item, recipientUserIds, recipientProfiles, firebase, hms));
         item.setTopicName(safeNullableText(topicName));
         item.setTitle(firstNonBlank(
                 payload.get("title"),
@@ -395,6 +406,12 @@ public class NotificationOutboxService implements com.raxim.myscoutee.domain.not
 
     private Map<String, Map<String, String>> snapshotFirebaseDevices(
             NotificationOutboxItem item, List<String> recipients, Map<String, Recipient> profiles) {
+        return snapshotFirebaseDevices(item, recipients, profiles, configProperties != null && configProperties.isFirebaseEnabled(),
+                huawei != null && huawei.available());
+    }
+
+    private Map<String, Map<String, String>> snapshotFirebaseDevices(NotificationOutboxItem item,
+            List<String> recipients, Map<String, Recipient> profiles, boolean firebase, boolean hms) {
         Map<String, Map<String, String>> result = new LinkedHashMap<>();
         recipients.forEach(id -> result.put(id, new LinkedHashMap<>()));
         if (!Boolean.TRUE.equals(item.getFirebaseDeliveryRequested()) || recipients.isEmpty()
@@ -413,7 +430,10 @@ public class NotificationOutboxService implements com.raxim.myscoutee.domain.not
             for (Device device : user.devices()) {
                 if (device != null && device.enabled()
                         && StringUtils.hasText(device.deviceId()) && StringUtils.hasText(device.token())) {
-                    devices.put(safeText(device.deviceId()), sha256(safeText(device.token())));
+                    boolean isHuawei = PushDestination.fromAddress(device.token()).provider() == PushDestination.Provider.HUAWEI;
+                    if (isHuawei ? hms : firebase) {
+                        devices.put(safeText(device.deviceId()), sha256(safeText(device.token())));
+                    }
                 }
             }
         }
