@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises';
 import { launchChromeBrowser } from '@fssrepository/myscoutee-e2e/functional/ui/lib/chrome-cdp.mjs';
 const exec = promisify(execFile);
 assert(process.env.E2E_MANAGED_BROWSER_MANIFEST, 'Use the visible versioned DEV browser checkpoint');
-assert.equal(process.env.E2E_BACKEND_CONTAINER, 'myscoutee-template-dev-profilemanagement', 'This check stops only the selected DEV backend');
+assert.equal(process.env.E2E_BACKEND_CONTAINER, 'myscoutee-template-dev-server', 'This check stops only the selected DEV backend');
 const container=process.env.E2E_BACKEND_CONTAINER;
 const browser=await launchChromeBrowser({baseUrl:process.env.E2E_SERVER_BASE_URL??'https://localhost'});
 const page=await browser.newPage();

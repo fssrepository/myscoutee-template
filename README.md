@@ -3,7 +3,27 @@
 A full-stack Angular and Java template extracted from MyScoutee, with authentication,
 profiles, chat, calls, notifications and reusable UI components.
 
+## Java server in 1.5.2
+
+Run `git submodule update --init --recursive` to populate the frontend and
+the template's own `myscoutee-template-server` repository at `server/app`.
+The Java build, wrapper and sources live in `server/app/java`.
+Put private runtime files in `server/secrets`. Use `SERVER_LANGUAGE=java`
+in `server/.env` or the shell for dev, E2E and production builds. Java is the
+default and the only implementation shipped in 1.5.2. The Compose service
+is `server` and its image repository is `myscoutee-template-server`.
+Run `docker compose -f server/docker-compose-dev.yml up -d --build` for dev.
+Stop the active stack before starting another profile or running an independent
+frontend build.
+
+For a partial update of the 1.5.0 Debian installation, use the signed 1.5.2
+client tools. Select `server` followed by `nginx`. The client preserves the
+installed Compose service name and rollback state. Production nginx resolves
+the API by its stable container name. A full install uses the new service name.
+
 ## Downloads
+
+[1.5.2 Java server and web update](guides/releases/v1.5.2.md)
 
 [1.5.1 partial update and mobile setup](guides/releases/v1.5.1.md)
 

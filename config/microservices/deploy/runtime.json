@@ -8,16 +8,16 @@
   "frontendNodePort": 30080,
   "localPort": 18080,
   "volumeImages": {
-    "mongo-seed": "myscoutee-template-service-mongo-seed:1.5.1"
+    "mongo-seed": "myscoutee-template-service-mongo-seed:1.5.2"
   },
   "dependencies": {
-    "frontend": "myscoutee-template-service-frontend:1.5.1",
+    "frontend": "myscoutee-template-service-frontend:1.5.2",
     "mongodb": "mongo:8.0.4",
     "redis": "redis:8.6.1-alpine",
-    "minio": "myscoutee-template-service-minio:1.5.1",
-    "stun": "myscoutee-template-service-stun:1.5.1",
-    "mcp": "myscoutee-template-service-mcp:1.5.1",
-    "release-simulator": "myscoutee-template-service-release-simulator:1.5.1"
+    "minio": "myscoutee-template-service-minio:1.5.2",
+    "stun": "myscoutee-template-service-stun:1.5.2",
+    "mcp": "myscoutee-template-service-mcp:1.5.2",
+    "release-simulator": "myscoutee-template-service-release-simulator:1.5.2"
   },
   "stunNodePort": 30478,
   "metricsNodePort": 30081,
@@ -36,9 +36,9 @@
   },
   "images": {
     "prefix": "myscoutee-template-service-",
-    "buildTag": "1.5.1",
-    "immutableVersion": "1.5.1",
-    "frontendBase": "myscoutee-template-frontend-runtime-base:1.5.1",
+    "buildTag": "1.5.2",
+    "immutableVersion": "1.5.2",
+    "frontendBase": "myscoutee-template-frontend-runtime-base:1.5.2",
     "nginxBase": "ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990",
     "supportSources": {
       "mcp": "config/mcp",
@@ -67,7 +67,8 @@
     "CHAT_CALL_STUN_HEALTH_HOST": "stun",
     "CONFIG_MCP_DEMO_ENABLED": "true",
     "WEBSOCKET_ALLOWED_ORIGIN_PATTERNS": "@PUBLIC_BASE_URL@,@LOOPBACK_BASE_URL@",
-    "MYSCOUTEE_VERSION": "1.5.1"
+    "SERVER_LANGUAGE": "java",
+    "MYSCOUTEE_VERSION": "1.5.2"
   },
   "publicRoutes": [
     {

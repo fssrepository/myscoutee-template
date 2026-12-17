@@ -21,6 +21,6 @@
     "seed-image-variants": "myscoutee-packaging seed-image-variants"
   },
   "devDependencies": {
-    "@fssrepository/myscoutee-packaging": "1.5.1"
+    "@fssrepository/myscoutee-packaging": "1.5.2"
   }
 }

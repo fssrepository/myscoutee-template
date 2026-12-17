@@ -20,7 +20,7 @@ seed, image and Helm revisions are recorded in the evidence linked below.
 | media | media |
 | help | help |
 
-Business implementations remain in `server/projects/profile`; this directory owns
+Business implementations remain in `server/app/java`; this directory owns
 composition and typed transport. `assemblies.json` selects implementations and
 build settings; `transport/bindings.json` records cross-service contracts.
 Community, Registry, payment and removed admin feature owners are not packaged.

@@ -5,7 +5,7 @@ networks:
     driver: bridge
 secrets:
   firebase-service-account:
-    file: ./projects/profile/secrets/firebase-service-account.json
+    file: ./secrets/firebase-service-account.json
 services:
   stun:
     extends:
@@ -16,7 +16,7 @@ services:
     - myscoutee
     container_name: myscoutee-template-prod-stun
   mcp:
-    image: ${MCP_IMAGE:-myscoutee-template-mcp:1.5.1-prod}
+    image: ${MCP_IMAGE:-myscoutee-template-mcp:1.5.2-prod}
     build:
       context: ../config/mcp
       dockerfile: ../../server/docker/images/mcp/Dockerfile
@@ -26,7 +26,7 @@ services:
     environment:
       MYSCOUTEE_MCP_TRANSPORT: http
       MYSCOUTEE_MCP_LISTEN: 0.0.0.0:8080
-      MYSCOUTEE_API_BASE_URL: http://profilemanagement:8080
+      MYSCOUTEE_API_BASE_URL: http://server:8080
       MYSCOUTEE_PUBLIC_API_BASE_URL: https://${DOMAIN:-localhost}/api
     networks:
     - myscoutee
@@ -48,13 +48,13 @@ services:
   nginx:
     container_name: myscoutee-template-prod-nginx
     hostname: nginx
-    image: ${NGINX_PRODUCTION_IMAGE:-myscoutee-template-nginx:1.5.1-prod}
+    image: ${NGINX_PRODUCTION_IMAGE:-myscoutee-template-nginx:1.5.2-prod}
     pull_policy: build
     restart: unless-stopped
     build:
       labels:
         io.myscoutee.service: nginx
-        io.myscoutee.package-version: ${MYSCOUTEE_VERSION:-1.5.1}
+        io.myscoutee.package-version: ${MYSCOUTEE_VERSION:-1.5.2}
         io.myscoutee.compatible-package-versions: ${MYSCOUTEE_COMPATIBLE_PACKAGE_VERSIONS:-}
       context: docker
       dockerfile: images/nginx/prod/Dockerfile
@@ -63,7 +63,7 @@ services:
         frontend-prod: ../frontend/prod
       args:
         NGINX_BASE_IMAGE: ${NGINX_BASE_IMAGE:-ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990}
-        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
+        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
         TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
     environment:
       MYSCOUTEE_RUNTIME_STATUS_TOKEN_FILE: /run/myscoutee-runtime-status/token
@@ -150,7 +150,7 @@ services:
       start_interval: 2s
       start_period: 10s
   minio:
-    image: ${MINIO_PRODUCTION_IMAGE:-myscoutee-template-minio:1.5.1-prod}
+    image: ${MINIO_PRODUCTION_IMAGE:-myscoutee-template-minio:1.5.2-prod}
     pull_policy: build
     build:
       context: .
@@ -181,37 +181,38 @@ services:
       retries: 5
       start_interval: 2s
       start_period: 20s
-  profilemanagement:
+  server:
     extends:
       file: docker-compose.replicaset.yml
-      service: profilemanagement
-    image: ${MYSCOUTEE_PRODUCTION_IMAGE:-myscoutee-template-api:1.5.1-prod}
+      service: server
+    image: ${MYSCOUTEE_PRODUCTION_IMAGE:-myscoutee-template-server:1.5.2-prod}
     pull_policy: build
     restart: unless-stopped
     build:
       labels:
-        io.myscoutee.service: profilemanagement
-        io.myscoutee.package-version: ${MYSCOUTEE_VERSION:-1.5.1}
+        io.myscoutee.service: server
+        io.myscoutee.package-version: ${MYSCOUTEE_VERSION:-1.5.2}
         io.myscoutee.compatible-package-versions: ${MYSCOUTEE_COMPATIBLE_PACKAGE_VERSIONS:-}
-      context: projects/profile/build/libs
-      dockerfile: ../../../../docker/images/profilemanagement/prod/Dockerfile
+      context: app/${SERVER_LANGUAGE:-java}/build/libs
+      dockerfile: ../../../../docker/images/server/${SERVER_LANGUAGE:-java}/prod/Dockerfile
       args:
-        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
+        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
         MYSCOUTEE_API_UID: ${MYSCOUTEE_API_UID:-10002}
         MYSCOUTEE_API_GID: ${MYSCOUTEE_API_GID:-10002}
         TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
-    container_name: myscoutee-template-prod-profilemanagement
+    container_name: myscoutee-template-prod-server
     hostname: myscoutee
     env_file:
     - .env.secrets
     environment:
+      SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
       MYSCOUTEE_RUNTIME_STATUS_ENABLED: 'true'
       MYSCOUTEE_RUNTIME_STATUS_URL: http://nginx:9081/internal/runtime-status
       MYSCOUTEE_RUNTIME_STATUS_TOKEN_FILE: /run/myscoutee-runtime-status/token
       CHAT_CALL_STUN_URLS: ${CHAT_CALL_STUN_URLS:-}
       CHAT_CALL_STUN_PORT: ${CHAT_CALL_STUN_PORT:-3478}
       SPRING_PROFILES_ACTIVE: prod
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
       MONGODB_HOST: mongodb
       MONGODB_DATABASE: ${MONGO_REAL_DATABASE}
       MONGODB_DEMO_DATABASE: ${MONGO_DEMO_DATABASE}
@@ -255,7 +256,8 @@ services:
     - ${MYSCOUTEE_UPDATE_CONFIG_DIR_HOST:-./data/update-config}:/etc/myscoutee/update:ro
     - /etc/localtime:/etc/localtime:ro
     networks:
-    - myscoutee
+      myscoutee:
+        aliases: [myscoutee-template]
     depends_on:
       mongodb:
         condition: service_healthy

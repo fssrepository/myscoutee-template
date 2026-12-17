@@ -16,14 +16,14 @@ services:
     - myscoutee
     container_name: stun
   mcp:
-    image: ${MCP_IMAGE:-myscoutee-template-mcp:1.0.0-prod}
+    image: ${MCP_IMAGE:-myscoutee-template-mcp:1.5.2-prod}
     container_name: mcp
     hostname: mcp
     restart: unless-stopped
     environment:
       MYSCOUTEE_MCP_TRANSPORT: http
       MYSCOUTEE_MCP_LISTEN: 0.0.0.0:8080
-      MYSCOUTEE_API_BASE_URL: http://profilemanagement:8080
+      MYSCOUTEE_API_BASE_URL: http://server:8080
       MYSCOUTEE_PUBLIC_API_BASE_URL: https://${DOMAIN:-localhost}/api
     networks:
     - myscoutee
@@ -46,7 +46,7 @@ services:
   nginx:
     container_name: nginx
     hostname: nginx
-    image: ${NGINX_PRODUCTION_IMAGE:-myscoutee-template-nginx:1.0.0-prod}
+    image: ${NGINX_PRODUCTION_IMAGE:-myscoutee-template-nginx:1.5.2-prod}
     pull_policy: never
     restart: unless-stopped
     environment:
@@ -135,7 +135,7 @@ services:
       start_interval: 2s
       start_period: 10s
   minio:
-    image: ${MINIO_PRODUCTION_IMAGE:-myscoutee-template-minio:1.0.0-prod}
+    image: ${MINIO_PRODUCTION_IMAGE:-myscoutee-template-minio:1.5.2-prod}
     pull_policy: never
     container_name: minio
     hostname: minio
@@ -161,11 +161,11 @@ services:
       retries: 5
       start_interval: 2s
       start_period: 20s
-  profilemanagement:
+  server:
     extends:
       file: docker-compose.production-replicaset.yml
-      service: profilemanagement
-    image: ${MYSCOUTEE_PRODUCTION_IMAGE:-myscoutee-template-api:1.0.0-prod}
+      service: server
+    image: ${MYSCOUTEE_PRODUCTION_IMAGE:-myscoutee-template-server:1.5.2-prod}
     pull_policy: never
     restart: unless-stopped
     container_name: myscoutee-template
@@ -179,7 +179,8 @@ services:
       CHAT_CALL_STUN_URLS: ${CHAT_CALL_STUN_URLS:-}
       CHAT_CALL_STUN_PORT: ${CHAT_CALL_STUN_PORT:-3478}
       SPRING_PROFILES_ACTIVE: prod
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.0.0}
+      SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
       MONGODB_HOST: mongodb
       MONGODB_DATABASE: ${MONGO_REAL_DATABASE}
       MONGODB_DEMO_DATABASE: ${MONGO_DEMO_DATABASE}

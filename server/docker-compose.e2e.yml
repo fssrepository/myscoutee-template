@@ -20,7 +20,7 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: mongodb
-    image: ${MONGODB_E2E_IMAGE:-myscoutee-template-mongodb:1.5.1-e2e}
+    image: ${MONGODB_E2E_IMAGE:-myscoutee-template-mongodb:1.5.2-e2e}
     build:
       context: docker/images/mongodb/e2e
       dockerfile: Dockerfile
@@ -73,7 +73,7 @@ services:
       retries: 30
       start_period: 2s
   minio:
-    image: ${MINIO_E2E_IMAGE:-myscoutee-template-minio:1.5.1-e2e}
+    image: ${MINIO_E2E_IMAGE:-myscoutee-template-minio:1.5.2-e2e}
     build:
       context: .
       dockerfile: docker/images/minio/Dockerfile
@@ -105,22 +105,23 @@ services:
       timeout: 5s
       retries: 60
       start_period: 10s
-  profilemanagement:
+  server:
     extends:
       file: docker-compose.replicaset.yml
-      service: profilemanagement
-    image: ${MYSCOUTEE_E2E_IMAGE:-myscoutee-template-api:1.5.1-e2e}
+      service: server
+    image: ${MYSCOUTEE_E2E_IMAGE:-myscoutee-template-server:1.5.2-e2e}
     build:
       network: host
       context: .
-      dockerfile: docker/images/profilemanagement/e2e/Dockerfile
+      dockerfile: docker/images/server/${SERVER_LANGUAGE:-java}/e2e/Dockerfile
       secrets:
         - github-packages
       args:
-        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
-    container_name: myscoutee-template-e2e-profilemanagement
-    hostname: profilemanagement
+        MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
+    container_name: myscoutee-template-e2e-server
+    hostname: server
     environment:
+      SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
       EMAIL_BASE_URL: ${EMAIL_BASE_URL:-https://127.0.0.1}
       EMAIL_ACCOUNT_WARNING_CHECK_DELAY_MS: ${EMAIL_ACCOUNT_WARNING_CHECK_DELAY_MS:-60000}
       EMAIL_SENDGRID_ENDPOINT: ${EMAIL_SENDGRID_ENDPOINT:-https://api.sendgrid.com/v3/mail/send}
@@ -128,7 +129,7 @@ services:
       SPRING_DEVTOOLS_RESTART_ENABLED: 'false'
       SPRING_DEVTOOLS_ADD_PROPERTIES: 'false'
       E2E_MODE: 'true'
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.1}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
       MONGO_APP_USERNAME: guest
       MONGO_APP_PASSWORD: guest
       MONGODB_HOST: mongodb
@@ -194,7 +195,7 @@ services:
       start_period: 20s
     stop_grace_period: 30s
   nginx:
-    image: ${NGINX_E2E_IMAGE:-myscoutee-template-nginx:1.5.1-e2e}
+    image: ${NGINX_E2E_IMAGE:-myscoutee-template-nginx:1.5.2-e2e}
     build:
       context: docker/images/nginx/e2e
       dockerfile: Dockerfile
@@ -221,7 +222,7 @@ services:
     depends_on:
       mcp:
         condition: service_healthy
-      profilemanagement:
+      server:
         condition: service_healthy
     healthcheck:
       test:
@@ -232,7 +233,7 @@ services:
       retries: 30
       start_period: 5s
   mcp:
-    image: ${MCP_E2E_IMAGE:-myscoutee-template-mcp:1.5.1-e2e}
+    image: ${MCP_E2E_IMAGE:-myscoutee-template-mcp:1.5.2-e2e}
     build:
       context: ../config/mcp
       dockerfile: ../../server/docker/images/mcp/Dockerfile
@@ -242,7 +243,7 @@ services:
     environment:
       MYSCOUTEE_MCP_TRANSPORT: http
       MYSCOUTEE_MCP_LISTEN: 0.0.0.0:8080
-      MYSCOUTEE_API_BASE_URL: http://profilemanagement:8080
+      MYSCOUTEE_API_BASE_URL: http://server:8080
       MYSCOUTEE_PUBLIC_API_BASE_URL: ${MYSCOUTEE_PUBLIC_API_BASE_URL:-https://127.0.0.1/api}
     networks:
     - e2e

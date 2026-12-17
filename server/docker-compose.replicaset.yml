@@ -22,6 +22,6 @@ services:
       retries: 30
       start_period: 180s
 
-  profilemanagement:
+  server:
     environment:
       MONGODB_REPLICA_SET: ${MONGO_REPLICA_SET_NAME:-rs0}

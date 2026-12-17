@@ -2,7 +2,9 @@
 # must never enter a managed-image build context or BuildKit cache.
 .env
 .env.*
-projects/profile/secrets/
+secrets/
+app/.git
+build/
 docker/scripts/admin-job-fixtures/
 docker/conf/nginx/keys/
 
@@ -21,9 +23,9 @@ data/
 
 # Build output that is either mounted separately or not required as context.
 docker/conf/nginx/app/myscoutee/
-projects/profile/build/*
-!projects/profile/build/libs/
-!projects/profile/build/libs/*.jar
+app/java/build/*
+!app/java/build/libs/
+!app/java/build/libs/*.jar
 .gradle/
 .gradle-docker/
 **/.gradle/

@@ -19,7 +19,7 @@ REAL/DEMO both address the isolated E2E database, following the native E2E mode.
 
 ```sh
 docker compose --env-file server/docker-dev.env -f server/docker-compose-dev.yml stop
-for service in nginx profilemanagement mongodb minio mcp; do
+for service in nginx server mongodb minio mcp; do
   docker compose --parallel 1 -f server/docker-compose.e2e.yml build "$service" || exit
 done
 docker compose -f server/docker-compose.e2e.yml up -d --no-build --wait

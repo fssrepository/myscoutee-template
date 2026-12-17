@@ -5,7 +5,7 @@
   "httpsPort": 18444,
   "stunPort": 13480,
   "images": {
-    "profilemanagement": "profilemanagement",
+    "server": "server",
     "nginx": "nginx",
     "minio": "minio",
     "mcp": "mcp"

@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   publish:
-    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@ff380b6ec574e92ec3647e31c0b5119fa21a77c3
+    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@0996345e0c94c2bbc679d7d0754795b31db5552e
     with:
       version: ${{ inputs.version }}
     secrets:

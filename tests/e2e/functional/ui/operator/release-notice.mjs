@@ -26,7 +26,7 @@ async function docker(args){return run('docker',args,{maxBuffer:1024*1024});}
 async function healthy(){
   const end=Date.now()+180000;
   while(Date.now()<end){
-    const result=await docker(['inspect','--format','{{.State.Health.Status}}','myscoutee-template-dev-profilemanagement']);
+    const result=await docker(['inspect','--format','{{.State.Health.Status}}','myscoutee-template-dev-server']);
     if(result.stdout.trim()==='healthy')return;
     await new Promise(resolve=>setTimeout(resolve,2000));
   }
@@ -39,7 +39,7 @@ try{
   await chmod(join(temporary,'tls.key'),0o600);
   await copyFile(join(release,'release-public.pem'),join(publicFiles,'release-public.pem'));
   await chmod(join(publicFiles,'release-public.pem'),0o644);
-  await writeFile(override,JSON.stringify({services:{profilemanagement:{
+  await writeFile(override,JSON.stringify({services:{server:{
     environment:{OPERATOR_USER:email,OPERATOR_UPDATE_ENABLED:'false',OPERATOR_UPDATE_INCLUDE_PRERELEASES:'true',
       OPERATOR_UPDATE_GITHUB_REPOSITORY:index.repository,OPERATOR_UPDATE_RELEASE_API_ORIGIN:index.origin,
       OPERATOR_UPDATE_RELEASE_DOWNLOAD_ORIGIN:index.origin,OPERATOR_UPDATE_TLS_CA_CERTIFICATE:'/qa-release/tls.pem',
@@ -51,8 +51,8 @@ try{
   await new Promise(resolve=>setTimeout(resolve,500));
   assert.equal(receiver.exitCode,null,'The owned catalog server must stay running');
   console.log('Point 30: replacing the stopped monolith owner with the release-fixture configuration');
-  await docker([...compose,'stop','profilemanagement']);replaced=true;
-  await docker([...compose,'-f',override,'up','-d','--no-build','--no-deps','profilemanagement']);
+  await docker([...compose,'stop','server']);replaced=true;
+  await docker([...compose,'-f',override,'up','-d','--no-build','--no-deps','server']);
   await healthy();
   browser=await launchChromeBrowser({baseUrl});page=await browser.newPage();
   await page.connection.send('Page.bringToFront');
@@ -80,9 +80,9 @@ try{
   try{
     if(replaced){
       console.log('Point 30: restoring the original stopped monolith owner');
-      await docker([...compose,'-f',override,'stop','profilemanagement']);
+      await docker([...compose,'-f',override,'stop','server']);
       if(receiver){receiver.kill('SIGTERM');await new Promise(resolve=>receiver.once('exit',resolve));receiver=null;}
-      await docker([...compose,'up','-d','--no-build','--no-deps','profilemanagement']);await healthy();
+      await docker([...compose,'up','-d','--no-build','--no-deps','server']);await healthy();
       evidence.originalRuntimeRestored=true;
     }
     if(fixture)evidence.cleanup=await fixture.close();
