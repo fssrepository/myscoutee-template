@@ -13,7 +13,7 @@
   ],
   "clientServices": [
     {
-      "name": "profilemanagement",
+      "name": "server",
       "container": "myscoutee-template",
       "environment": "MYSCOUTEE_PRODUCTION_IMAGE"
     }

@@ -5,7 +5,7 @@
     ".local"
   ],
   "modules": {
-    "backend": "server/projects/profile",
+    "backend": "server/app/java",
     "frontend": "frontend",
     "microservices": "."
   }

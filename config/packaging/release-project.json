@@ -19,9 +19,9 @@
       "sinceVersion": "1.0.0"
     },
     {
-      "service": "profilemanagement",
+      "service": "server",
       "container": "myscoutee-template",
-      "repository": "myscoutee-template-api",
+      "repository": "myscoutee-template-server",
       "tagSuffix": "prod",
       "environment": "MYSCOUTEE_PRODUCTION_IMAGE",
       "sinceVersion": "1.0.0"
@@ -63,8 +63,8 @@
         "frontendVersionFile": "/usr/share/nginx/html/app-version.json"
       },
       {
-        "name": "profilemanagement",
-        "imageService": "profilemanagement",
+        "name": "server",
+        "imageService": "server",
         "allowStopped": true
       },
       {

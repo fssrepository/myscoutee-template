@@ -1,8 +1,7 @@
 {
   "schemaVersion": 1,
-  "issue": "MSC-122",
   "projectName": "myscoutee-template-microservices",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "sharedJavaIncludes": [
     "common/controller/MobileBuildResponseAdvice.java",
     "common/config/NotificationParameters.java"

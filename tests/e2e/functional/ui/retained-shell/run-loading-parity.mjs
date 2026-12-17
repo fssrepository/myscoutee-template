@@ -4,7 +4,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 const exec=promisify(execFile);
 const backend=process.env.E2E_BACKEND_CONTAINER;
-if(backend)assert.equal(backend,'myscoutee-template-dev-profilemanagement');
+if(backend)assert.equal(backend,'myscoutee-template-dev-server');
 let stopped=false,localNetworkStart=0;
 import {launchChromeBrowser} from '@fssrepository/myscoutee-e2e/functional/ui/lib/chrome-cdp.mjs';
 assert(process.env.E2E_MANAGED_BROWSER_MANIFEST,'Use the versioned visible DEV checkpoint');
