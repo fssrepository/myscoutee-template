@@ -33,3 +33,7 @@ The ordered package runner initializes `users.interfaceMode` to `lite`
 where the field is absent or null. The update preserves explicit choices,
 including `advanced`, even when retried. Older profiles also read as Lite
 before migration. New accounts and demo profiles start in Lite.
+
+## 021 — server list indexes
+
+Add compound indexes for chat date and unread ordering. Repeated runs retain all documents and prior indexes.

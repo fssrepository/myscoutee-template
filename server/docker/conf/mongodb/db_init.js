@@ -184,6 +184,14 @@ Array.from(new Set(configuredDatabases)).forEach(databaseName => {
     { name: 'chat_owner_date' }
   );
   portalDb.chats.createIndex(
+    { ownerUserId: 1, dateIso: -1, id: 1 },
+    { name: 'chat_owner_date_id' }
+  );
+  portalDb.chats.createIndex(
+    { ownerUserId: 1, unread: -1, dateIso: -1, id: 1 },
+    { name: 'chat_owner_relevance' }
+  );
+  portalDb.chats.createIndex(
     { memberIds: 1, dateIso: -1 },
     { name: 'chat_member_date' }
   );
