@@ -55,7 +55,7 @@
     },
     "migration-chain-test.py": {
       "owner": "package",
-      "path": "tests/consumer/mongo/release/selected-migration-chain-test.py"
+      "path": "tests/consumer/mongo/release/migration-chain-test.py"
     },
     "nginx-native-test.py": {
       "owner": "package",
@@ -73,10 +73,6 @@
       "owner": "package",
       "path": "tests/consumer/mongo/retention/push-outbox-runtime-test.py"
     },
-    "release-catalog-parity-test.mjs": {
-      "owner": "package",
-      "path": "tests/consumer/mongo/catalogs/selected-release-catalog-parity-test.mjs"
-    },
     "release-seed-selection-test.mjs": {
       "owner": "package",
       "path": "tests/consumer/mongo/release/release-seed-selection-test.mjs"
@@ -87,7 +83,7 @@
     },
     "runtime-index-parity-test.mjs": {
       "owner": "package",
-      "path": "tests/consumer/mongo/indexes/selected-runtime-index-parity-test.mjs"
+      "path": "tests/consumer/mongo/indexes/runtime-index-parity-test.mjs"
     },
     "seed-singleton-preservation-test.py": {
       "owner": "package",

@@ -1,0 +1,27 @@
+{
+  "indexes": [
+    {
+      "collection": "chats",
+      "key": {
+        "ownerUserId": 1,
+        "dateIso": -1,
+        "id": 1
+      },
+      "options": {
+        "name": "chat_owner_date_id"
+      }
+    },
+    {
+      "collection": "chats",
+      "key": {
+        "ownerUserId": 1,
+        "unread": -1,
+        "dateIso": -1,
+        "id": 1
+      },
+      "options": {
+        "name": "chat_owner_relevance"
+      }
+    }
+  ]
+}

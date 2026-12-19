@@ -62,7 +62,7 @@ import_deployment_configuration_seed() {
   local target_db="$1"
   local jsonfile="$2"
 
-  # Template 1.0.0 starts with schema 5. Existing operator values remain authoritative.
+  # Existing operator values remain authoritative.
   import_singleton_seed "${target_db}" "${jsonfile}" deploymentConfigurations deployment-configuration
 }
 
@@ -196,6 +196,8 @@ db.getCollection('userNotifications').createIndex({ recipientUserId: 1, kind: 1,
 db.getCollection('chats').createIndex({ ownerUserId: 1, id: 1 }, { name: 'chat_owner_public_id', unique: true });
 db.getCollection('chats').createIndex({ id: 1 }, { name: 'chat_public_id_lookup' });
 db.getCollection('chats').createIndex({ ownerUserId: 1, dateIso: -1 }, { name: 'chat_owner_date' });
+db.getCollection('chats').createIndex({ ownerUserId: 1, dateIso: -1, id: 1 }, { name: 'chat_owner_date_id' });
+db.getCollection('chats').createIndex({ ownerUserId: 1, unread: -1, dateIso: -1, id: 1 }, { name: 'chat_owner_relevance' });
 db.getCollection('chats').createIndex({ memberIds: 1, dateIso: -1 }, { name: 'chat_member_date' });
 db.getCollection('chats').createIndex({ channelType: 1, dateIso: -1 }, { name: 'chat_channel_date' });
 " >/dev/null

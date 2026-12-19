@@ -131,7 +131,7 @@
       {
         "collection": "deploymentConfigurations",
         "field": "schemaVersion",
-        "value": 5
+        "value": "1.6.0"
       }
     ],
     "chatFixtures": {
