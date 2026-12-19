@@ -5,6 +5,7 @@ import (
 	"github.com/fssrepository/myscoutee-base/server/go/common/bootstrap"
 	"github.com/fssrepository/myscoutee-base/server/go/domain/accounts/api"
 	accounts "github.com/fssrepository/myscoutee-base/server/go/domain/accounts/controller"
+	accountservice "github.com/fssrepository/myscoutee-base/server/go/domain/accounts/service"
 	contracts "github.com/fssrepository/myscoutee-base/server/go/domain/accounts/transport"
 	chat "github.com/fssrepository/myscoutee-base/server/go/domain/chat/config"
 	devices "github.com/fssrepository/myscoutee-base/server/go/domain/chat/controller"
@@ -46,13 +47,20 @@ func (a *assembly) register(ctx context.Context, mux *http.ServeMux, db bootstra
 	if err := notificationapi.RegisterPrivacy(mux, db); err != nil {
 		return err
 	}
-	devices.RegisterDevices(mux, auth)
-	state := devices.RegisterChats(ctx, mux, auth, db.Redis, chats.Presentation{})
-	notifications.StartDelivery(db, jobs.ScheduledJobs(db, false), auth, state.Connected)
+	deviceClient, err := contracts.AccountDevices.Client()
+	if err != nil {
+		return err
+	}
+	devices.RegisterDevicesWithOwner(mux, auth, func(a accountservice.Accounts) api.AccountDevices {
+		return contracts.RemoteDevices{Remote: deviceClient.For(a.Demo)}
+	})
 	client, err := contracts.AccountNotifications.Client()
 	if err != nil {
 		return err
 	}
-	notifications.RegisterWithAccounts(mux, auth, false, func(demo bool) api.InboxAccounts { return contracts.RemoteNotifications{Remote: client.For(demo)} })
+	auth.Notifications.InboxAccounts = func(demo bool) api.DeliveryAccounts { return contracts.RemoteNotifications{Remote: client.For(demo)} }
+	state := devices.RegisterChats(ctx, mux, auth, db.Redis, chats.Presentation{})
+	notifications.StartDelivery(db, jobs.ScheduledJobs(db, false), auth, state.Connected)
+	notifications.RegisterWithAccounts(mux, auth, false, auth.Notifications.InboxAccounts)
 	return nil
 }

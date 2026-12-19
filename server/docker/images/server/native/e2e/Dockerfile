@@ -14,8 +14,12 @@ WORKDIR /src/app/rust
 COPY --from=server-base Cargo.toml /src/myscoutee-base/server/rust/
 COPY --from=server-base src/ /src/myscoutee-base/server/rust/src/
 COPY app/rust/ ./
-RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/src/app/rust/target \
-    CARGO_HTTP_MULTIPLEXING=false cargo build --locked --release && cp target/release/myscoutee-template-server /server
+# Docker checks source content, while Cargo can reuse local crates with older source timestamps.
+# Rebuild only the two local packages on a layer miss and keep compiled dependencies.
+RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/src/app/rust/target,sharing=locked \
+    export CARGO_HTTP_MULTIPLEXING=false && \
+    cargo clean --locked --release -p myscoutee-base -p myscoutee-template-server && \
+    cargo build --locked --release && cp target/release/myscoutee-template-server /server
 
 FROM build-${SERVER_LANGUAGE} AS executable
 FROM scratch AS artifact

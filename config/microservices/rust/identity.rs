@@ -48,6 +48,7 @@ pub async fn register(db: &Databases) -> Result<super::Assembly, Error> {
     );
     let state = chat::controller::chats::ChatState::client(&login, Default::default());
     let app = accounts::transport::account_consents::routes(db)?
+        .merge(accounts::transport::account_devices::routes(db)?)
         .merge(accounts::transport::account_notifications::routes(db)?)
         .merge(integration_settings::routes(
             login.clone(),
@@ -62,6 +63,7 @@ pub async fn register(db: &Databases) -> Result<super::Assembly, Error> {
             login.clone(),
             None,
             None,
+            labels.clone(),
         ))
         .merge(platform::controller::operator_tls::routes(
             login.clone(),

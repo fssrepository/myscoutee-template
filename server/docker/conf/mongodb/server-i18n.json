@@ -10,5 +10,221 @@
     "key": "account.login.region.unavailable",
     "lang": "hu",
     "value": "Biztonsági okokból az országodból vagy régiódból jelenleg nem lehet bejelentkezni. Kérjük, próbáld újra később."
+  },
+  {
+    "_id": "i18n-message-de-account-login-session-limit",
+    "key": "account.login.session.limit",
+    "lang": "de",
+    "value": "Die maximale Anzahl aktiver Sitzungen ist erreicht."
+  },
+  {
+    "_id": "i18n-message-en-account-login-session-limit",
+    "key": "account.login.session.limit",
+    "lang": "en",
+    "value": "The active-session limit has been reached."
+  },
+  {
+    "_id": "i18n-message-es-account-login-session-limit",
+    "key": "account.login.session.limit",
+    "lang": "es",
+    "value": "Se ha alcanzado el límite de sesiones activas."
+  },
+  {
+    "_id": "i18n-message-hu-account-login-session-limit",
+    "key": "account.login.session.limit",
+    "lang": "hu",
+    "value": "Elérted az egyidejű bejelentkezések felső határát."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-authentication-failed",
+    "key": "operator.configuration.firebase.test.authentication.failed",
+    "lang": "de",
+    "value": "Der Firebase-Anmeldetest ist fehlgeschlagen. Prüfe die Web-App, den API-Schlüssel des Browsers, das Projekt und die Berechtigungen des Dienstkontos."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-authentication-failed",
+    "key": "operator.configuration.firebase.test.authentication.failed",
+    "lang": "en",
+    "value": "Firebase authentication test failed. Check the configured web app, browser API key, project, and service-account permissions."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-authentication-failed",
+    "key": "operator.configuration.firebase.test.authentication.failed",
+    "lang": "es",
+    "value": "Falló la prueba de autenticación de Firebase. Comprueba la aplicación web, la clave de API del navegador, el proyecto y los permisos de la cuenta de servicio."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-authentication-failed",
+    "key": "operator.configuration.firebase.test.authentication.failed",
+    "lang": "hu",
+    "value": "A Firebase-hitelesítés tesztje sikertelen. Ellenőrizd a webalkalmazást, a böngésző API-kulcsát, a projektet és a szolgáltatásfiók jogosultságait."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-authentication-success",
+    "key": "operator.configuration.firebase.test.authentication.success",
+    "lang": "de",
+    "value": "Die Tests der Firebase-Authentifizierung und der Browserkonfiguration waren erfolgreich."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-authentication-success",
+    "key": "operator.configuration.firebase.test.authentication.success",
+    "lang": "en",
+    "value": "Firebase authentication and browser configuration tests succeeded."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-authentication-success",
+    "key": "operator.configuration.firebase.test.authentication.success",
+    "lang": "es",
+    "value": "Las pruebas de autenticación de Firebase y configuración del navegador se completaron correctamente."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-authentication-success",
+    "key": "operator.configuration.firebase.test.authentication.success",
+    "lang": "hu",
+    "value": "A Firebase-hitelesítés és a böngészőbeállítások ellenőrzése sikerült."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-authentication-unavailable",
+    "key": "operator.configuration.firebase.test.authentication.unavailable",
+    "lang": "de",
+    "value": "Für den Firebase-Anmeldetest sind die projectId und die Anmeldedaten für die Authentifizierung erforderlich."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-authentication-unavailable",
+    "key": "operator.configuration.firebase.test.authentication.unavailable",
+    "lang": "en",
+    "value": "Firebase authentication test unavailable: projectId and authentication credential must be configured."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-authentication-unavailable",
+    "key": "operator.configuration.firebase.test.authentication.unavailable",
+    "lang": "es",
+    "value": "Para probar la autenticación de Firebase, configura projectId y las credenciales de autenticación."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-authentication-unavailable",
+    "key": "operator.configuration.firebase.test.authentication.unavailable",
+    "lang": "hu",
+    "value": "A Firebase-hitelesítés tesztjéhez állítsd be a projectId mezőt és a hitelesítéshez szükséges hozzáférési adatokat."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-demo",
+    "key": "operator.configuration.firebase.test.demo",
+    "lang": "de",
+    "value": "Im Erkundungs- und Demomodus sind keine Live-Tests von Firebase möglich."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-demo",
+    "key": "operator.configuration.firebase.test.demo",
+    "lang": "en",
+    "value": "Live Firebase capability tests are unavailable in Explore/demo mode."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-demo",
+    "key": "operator.configuration.firebase.test.demo",
+    "lang": "es",
+    "value": "Las pruebas de Firebase en vivo no están disponibles en modo Explorar o demo."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-demo",
+    "key": "operator.configuration.firebase.test.demo",
+    "lang": "hu",
+    "value": "Felfedező és demó módban az éles Firebase-funkciók nem tesztelhetők."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-messaging-failed",
+    "key": "operator.configuration.firebase.test.messaging.failed",
+    "lang": "de",
+    "value": "Der Firebase-Nachrichtentest ist fehlgeschlagen. Prüfe die Web-App, den öffentlichen VAPID-Schlüssel, das Projekt, die Browserunterstützung und die Berechtigungen des Dienstkontos."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-messaging-failed",
+    "key": "operator.configuration.firebase.test.messaging.failed",
+    "lang": "en",
+    "value": "Firebase messaging test failed. Check the configured web app, VAPID public key, project, browser support, and service-account permissions."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-messaging-failed",
+    "key": "operator.configuration.firebase.test.messaging.failed",
+    "lang": "es",
+    "value": "Falló la prueba de mensajería de Firebase. Comprueba la aplicación web, la clave VAPID pública, el proyecto, la compatibilidad del navegador y los permisos de la cuenta de servicio."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-messaging-failed",
+    "key": "operator.configuration.firebase.test.messaging.failed",
+    "lang": "hu",
+    "value": "A Firebase-üzenetküldés tesztje sikertelen. Ellenőrizd a webalkalmazást, a nyilvános VAPID-kulcsot, a projektet, a böngésző támogatását és a szolgáltatásfiók jogosultságait."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-messaging-proof",
+    "key": "operator.configuration.firebase.test.messaging.proof",
+    "lang": "de",
+    "value": "Der Firebase-Nachrichtentest ist fehlgeschlagen. Der Browser muss die Empfangsbereitschaft für die aktuell gespeicherte Konfiguration bestätigen."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-messaging-proof",
+    "key": "operator.configuration.firebase.test.messaging.proof",
+    "lang": "en",
+    "value": "Firebase messaging test failed. Browser readiness proof for the current saved configuration is required."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-messaging-proof",
+    "key": "operator.configuration.firebase.test.messaging.proof",
+    "lang": "es",
+    "value": "Falló la prueba de mensajería de Firebase. El navegador debe confirmar que puede recibir mensajes con la configuración guardada actual."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-messaging-proof",
+    "key": "operator.configuration.firebase.test.messaging.proof",
+    "lang": "hu",
+    "value": "A Firebase-üzenetküldés tesztje sikertelen. A böngészőnek igazolnia kell, hogy a jelenlegi mentett beállításokkal fogadni tud üzeneteket."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-messaging-success",
+    "key": "operator.configuration.firebase.test.messaging.success",
+    "lang": "de",
+    "value": "Der Browser kann Firebase-Nachrichten empfangen."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-messaging-success",
+    "key": "operator.configuration.firebase.test.messaging.success",
+    "lang": "en",
+    "value": "Firebase browser messaging readiness test succeeded."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-messaging-success",
+    "key": "operator.configuration.firebase.test.messaging.success",
+    "lang": "es",
+    "value": "El navegador está preparado para recibir mensajes de Firebase."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-messaging-success",
+    "key": "operator.configuration.firebase.test.messaging.success",
+    "lang": "hu",
+    "value": "A böngésző készen áll a Firebase-üzenetek fogadására."
+  },
+  {
+    "_id": "i18n-message-de-operator-configuration-firebase-test-messaging-unavailable",
+    "key": "operator.configuration.firebase.test.messaging.unavailable",
+    "lang": "de",
+    "value": "Für den Firebase-Nachrichtentest sind die projectId und die Zugangsdaten für den Nachrichtenversand erforderlich."
+  },
+  {
+    "_id": "i18n-message-en-operator-configuration-firebase-test-messaging-unavailable",
+    "key": "operator.configuration.firebase.test.messaging.unavailable",
+    "lang": "en",
+    "value": "Firebase messaging test unavailable: projectId and messaging credential must be configured."
+  },
+  {
+    "_id": "i18n-message-es-operator-configuration-firebase-test-messaging-unavailable",
+    "key": "operator.configuration.firebase.test.messaging.unavailable",
+    "lang": "es",
+    "value": "Para probar la mensajería de Firebase, configura projectId y las credenciales de mensajería."
+  },
+  {
+    "_id": "i18n-message-hu-operator-configuration-firebase-test-messaging-unavailable",
+    "key": "operator.configuration.firebase.test.messaging.unavailable",
+    "lang": "hu",
+    "value": "A Firebase-üzenetküldés tesztjéhez állítsd be a projectId mezőt és az üzenetküldéshez szükséges hozzáférési adatokat."
   }
 ]
