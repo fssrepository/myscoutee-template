@@ -119,15 +119,20 @@ def prepare(args):
     paths, releases = {}, []
     for directory in args.release:
         directory = directory.resolve(strict=True)
-        envelope = json.loads((directory / 'myscoutee-update.json').read_text())
+        catalogs = list(directory.glob('myscoutee-update*.json'))
+        if len(catalogs) != 1 or catalogs[0].is_symlink():
+            raise ValueError('Supply one signed server variant per directory.')
+        envelope = json.loads(catalogs[0].read_text())
         manifest = json.loads(base64.b64decode(envelope['manifestBase64'], validate=True))
         version = manifest['release_version']
         if not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-qa\.[1-9]\d*)?', version):
             raise ValueError('Expected a canonical stable or QA release version.')
         tag = 'v' + version
         prefix = f'/{args.repository}/releases/download/{tag}/'
-        if any(release['tag_name'] == tag for release in releases):
-            raise ValueError('Duplicate release version.')
+        release = next((r for r in releases if r['tag_name'] == tag), None)
+        if release is None:
+            release = {'tag_name': tag, 'draft': False, 'prerelease': '-qa.' in version, 'assets': []}
+            releases.append(release)
         package = directory / Path(urlsplit(manifest['artifact_url']).path).name
         if (package.is_symlink() or not package.is_file()
                 or package.stat().st_size != manifest['artifact_size_bytes']
@@ -139,10 +144,14 @@ def prepare(args):
         manifest['artifact_url'] = base + prefix + package.name
         manifest['release_notes_url'] = base + f'/{args.repository}/releases/tag/{tag}'
         target = output / tag
-        target.mkdir(mode=0o700)
-        source = target / 'manifest.source.json'
+        suffix = actual_version[len(version):]
+        catalog = f'myscoutee-update{suffix}.json'
+        if catalogs[0].name != catalog or prefix + catalog in paths:
+            raise ValueError('Mismatched or duplicate update catalog.')
+        target.mkdir(mode=0o700, exist_ok=True)
+        source = target / f'manifest{suffix}.source.json'
         source.write_text(json.dumps(manifest) + '\n')
-        signed = target / 'myscoutee-update.json'
+        signed = target / catalog
         subprocess.run(['python3', str(PACKAGING / 'release/signing/sign-update-manifest.py'),
                         '--compatibility-policy', str(ROOT / 'config/packaging/release/update-compatibility-policy.json'),
                         '--private-key', str(key), '--manifest', str(source), '--output', str(signed)], check=True)
@@ -151,14 +160,13 @@ def prepare(args):
             shutil.copyfile(package, copied)
             package = copied
         # Package signature remains bound to the unchanged package bytes/version.
-        assets = []
+        assets = release['assets']
         for path in (package, signed):
             route = prefix + path.name
             stored_path = path.relative_to(output) if args.copy_assets else path
             paths[route] = {'path': str(stored_path), 'size': path.stat().st_size, 'sha256': digest(path)}
             assets.append({'name': path.name, 'size': path.stat().st_size,
                            'browser_download_url': base + route})
-        releases.append({'tag_name': tag, 'draft': False, 'prerelease': '-qa.' in version, 'assets': assets})
     (output / 'index.json').write_text(json.dumps({'origin': base, 'repository': args.repository,
                                                 'paths': paths, 'releases': releases}, indent=2) + '\n')
     print(json.dumps({'origin': base, 'releases': [r['tag_name'] for r in releases],
