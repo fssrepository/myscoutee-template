@@ -32,3 +32,7 @@ app/java/build/*
 *.log
 docker/.qa-mobile-runtime/
 docker/scripts/manual-qa-checkpoints/
+
+app/go/build/
+app/rust/build/
+app/rust/target/

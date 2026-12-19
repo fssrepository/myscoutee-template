@@ -3,18 +3,50 @@
 A full-stack Angular and Java template extracted from MyScoutee, with authentication,
 profiles, chat, calls, notifications and reusable UI components.
 
-## Java server in 1.5.2
+## Building a 1.6.0 server
 
-Run `git submodule update --init --recursive` to populate the frontend and
-the template's own `myscoutee-template-server` repository at `server/app`.
-The Java build, wrapper and sources live in `server/app/java`.
-Put private runtime files in `server/secrets`. Use `SERVER_LANGUAGE=java`
-in `server/.env` or the shell for dev, E2E and production builds. Java is the
-default and the only implementation shipped in 1.5.2. The Compose service
-is `server` and its image repository is `myscoutee-template-server`.
-Run `docker compose -f server/docker-compose-dev.yml up -d --build` for dev.
+Run `git submodule update --init --recursive` to populate `server/app`
+and the frontend. The server submodule pins `myscoutee-template-server`.
+Keep private runtime files in `server/secrets`.
+
+Select `java` (the default), `go` or `rust` with `SERVER_LANGUAGE` in
+`server/.env` or the shell before building. Java resolves the versioned Base
+libraries from Maven. Go and Rust builds need the matching
+[`myscoutee-base`](https://github.com/fssrepository/myscoutee-base)
+checkout alongside this repository. Compose passes the selected language's
+directory to Docker as a build context.
+
+```sh
+export MYSCOUTEE_VERSION=1.6.0
+export SERVER_LANGUAGE=go
+docker compose -f server/docker-compose.e2e.yml build server
+```
+
+This builds `myscoutee-template-server:1.6.0-go-e2e`. Each image runs its own
+executable. To change languages, build or pull the selected image and
+recreate the `server` service. For local development, use
+`docker compose -f server/docker-compose-dev.yml up -d --build`.
 Stop the active stack before starting another profile or running an independent
 frontend build.
+
+When reusing a Java checkout from 1.5.2, run
+`(cd server/app/java && ./gradlew clean)` once before the local build.
+The ownership check rejects stale classes moved to Base. For unpublished
+Base builds, set `MYSCOUTEE_BASE_REPOSITORY` to the local Maven repository
+URI for Gradle. The Java E2E Docker build uses GitHub Packages.
+
+The 1.6.0 Debian package and server image include the selected language.
+The other Compose services share image tags across languages. For the
+[KVM lab](https://github.com/fssrepository/myscoutee-microservices#rebuild-a-deployment),
+export `SERVER_LANGUAGE` in the shell before building and deploying the
+four service images. Each language has a separate image lock.
+The [server benchmarks](https://github.com/fssrepository/myscoutee-backend/blob/master/guides/development/reference/server-performance-1.6.0.md)
+cover both products.
+
+Keep server messages in `server/docker/conf/mongodb/server-i18n.json`.
+The Mongo importer loads them alongside each generated UI catalog into
+`i18n_messages`. Use a unique key per language across both inputs.
+The frontend seed generator owns the per-database JSON files.
 
 For a partial update of the 1.5.0 Debian installation, use the signed 1.5.2
 client tools. Select `server` followed by `nginx`. The client preserves the

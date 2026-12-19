@@ -189,18 +189,26 @@ import_json_file() {
 
   ensure_collection_indexes_before_import "${target_db}" "${target_collection}"
 
-  mongoimport \
-    -h "${mongo_host}" \
-    --port "${mongo_port}" \
-    -d "${target_db}" \
-    -c "${target_collection}" \
-    -u "${mongo_username}" \
-    -p "${mongo_password}" \
-    --mode=upsert \
-    --upsertFields _id \
-    --file "$jsonfile" \
-    --jsonArray \
-    --type json
+  # Server messages use the same collection and indexes as the generated UI catalog.
+  local -a inputs=("$jsonfile")
+  if [[ "$collection_name" == i18n_messages ]]; then
+    inputs+=("$seed_root/server-i18n.json")
+  fi
+  local input
+  for input in "${inputs[@]}"; do
+    mongoimport \
+      -h "${mongo_host}" \
+      --port "${mongo_port}" \
+      -d "${target_db}" \
+      -c "${target_collection}" \
+      -u "${mongo_username}" \
+      -p "${mongo_password}" \
+      --mode=upsert \
+      --upsertFields _id \
+      --file "$input" \
+      --jsonArray \
+      --type json
+  done
 
   ensure_collection_versions "${target_db}" "${target_collection}"
   ensure_collection_indexes "${target_db}" "${target_collection}"

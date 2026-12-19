@@ -12,7 +12,7 @@ services:
       - myscoutee
 
   mcp:
-    image: ${MCP_DEV_IMAGE:-myscoutee-template-mcp:1.5.2-dev}
+    image: ${MCP_DEV_IMAGE:-myscoutee-template-mcp:${MYSCOUTEE_VERSION:-1.6.0}-dev}
     build:
       context: ../config/mcp
       dockerfile: ../../server/docker/images/mcp/Dockerfile
@@ -61,7 +61,7 @@ services:
     networks:
     - myscoutee
   mongodb-sync:
-    image: ${MONGODB_SYNC_IMAGE:-myscoutee-template-mongodb-sync:1.5.2-dev}
+    image: ${MONGODB_SYNC_IMAGE:-myscoutee-template-mongodb-sync:${MYSCOUTEE_VERSION:-1.6.0}-dev}
     pull_policy: build
     build:
       context: .
@@ -105,7 +105,7 @@ services:
     networks:
     - myscoutee
   minio:
-    image: ${MINIO_DEV_IMAGE:-myscoutee-template-minio:1.5.2-dev}
+    image: ${MINIO_DEV_IMAGE:-myscoutee-template-minio:${MYSCOUTEE_VERSION:-1.6.0}-dev}
     pull_policy: build
     build:
       context: .
@@ -139,12 +139,15 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: server
-    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:1.5.2-dev}
+    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-java}-dev}
     pull_policy: build
     build:
       context: .
       dockerfile: docker/images/server/${SERVER_LANGUAGE:-java}/dev/Dockerfile
+      additional_contexts:
+        server-base: ../../myscoutee-base/server/${SERVER_LANGUAGE:-java}
       args:
+        SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
         TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
     container_name: myscoutee-template-dev-server
     hostname: myscoutee
@@ -152,12 +155,7 @@ services:
     - docker-dev.env
     working_dir: /workspace
     user: ${UID:-1000}:${GID:-1000}
-    command:
-    - bash
-    - -lc
-    - /bin/sh /workspace/docker/scripts/ensure_operator_configuration_master_key.sh && exec bash /workspace/docker/scripts/start_server_dev.sh
     environment:
-      SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
       EMAIL_BASE_URL: ${EMAIL_BASE_URL:-http://localhost}
       EMAIL_SENDGRID_ENDPOINT: ${EMAIL_SENDGRID_ENDPOINT:-https://api.sendgrid.com/v3/mail/send}
       MYSCOUTEE_RUNTIME_STATUS_ENABLED: 'true'
@@ -192,7 +190,7 @@ services:
       MEDIA_OBJECT_STORE_PATH_STYLE: 'true'
       TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
       JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.6.0}
     ports:
     - 127.0.0.1:${SERVER_DEBUG_PORT:-5005}:${SERVER_DEBUG_PORT:-5005}
     volumes:
@@ -222,7 +220,7 @@ services:
       runtime-directories:
         condition: service_completed_successfully
   frontend-sync:
-    image: ${FRONTEND_SYNC_IMAGE:-myscoutee-template-frontend-sync:1.5.2-dev}
+    image: ${FRONTEND_SYNC_IMAGE:-myscoutee-template-frontend-sync:${MYSCOUTEE_VERSION:-1.6.0}-dev}
     pull_policy: build
     build:
       context: .
@@ -237,7 +235,7 @@ services:
       bash -c "rm -f /workspace/nginx-html/.frontend-ready;
       exec bash /scripts/frontend_auto_watch.sh"
     environment:
-      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.5.2}
+      MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.6.0}
       FRONTEND_ROOT: /workspace/frontend
       FRONTEND_SOURCE_DIR: /workspace/frontend/dev
       FRONTEND_BUILD_CONFIGURATION: dev
@@ -265,7 +263,7 @@ services:
   nginx:
     container_name: myscoutee-template-dev-nginx
     hostname: nginx
-    image: ${NGINX_IMAGE:-myscoutee-template-nginx:1.5.2-dev}
+    image: ${NGINX_IMAGE:-myscoutee-template-nginx:${MYSCOUTEE_VERSION:-1.6.0}-dev}
     pull_policy: build
     build:
       context: docker
@@ -300,7 +298,7 @@ services:
       frontend-sync:
         condition: service_started
   runtime-directories:
-    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:1.5.2-dev}
+    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-java}-dev}
     user: 0:0
     network_mode: none
     restart: 'no'

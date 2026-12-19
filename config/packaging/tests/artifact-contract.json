@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "architecture": "amd64",
-  "artifactPattern": "build/packaging/dist/{version}/{package}_{version}_amd64.deb",
+  "artifactPattern": "build/packaging/dist/{version}/{package}_{version}{variant}_amd64.deb",
   "forbiddenPrefixes": [
     "./opt/myscoutee/"
   ],

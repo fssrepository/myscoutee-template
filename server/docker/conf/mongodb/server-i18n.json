@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "i18n-message-en-account-login-region-unavailable",
+    "key": "account.login.region.unavailable",
+    "lang": "en",
+    "value": "Login is currently unavailable from your country or region for security reasons. Please come back later."
+  },
+  {
+    "_id": "i18n-message-hu-account-login-region-unavailable",
+    "key": "account.login.region.unavailable",
+    "lang": "hu",
+    "value": "Biztonsági okokból az országodból vagy régiódból jelenleg nem lehet bejelentkezni. Kérjük, próbáld újra később."
+  }
+]

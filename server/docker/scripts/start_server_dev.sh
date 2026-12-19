@@ -23,10 +23,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-case "${SERVER_LANGUAGE:-java}" in
-  java) cd /workspace/app/java ;;
-  *) echo "Unsupported SERVER_LANGUAGE=${SERVER_LANGUAGE}. Available: java." >&2; exit 2 ;;
-esac
+cd /workspace/app/java
 ./gradlew :bootRun &
 bootrun_pid=$!
 

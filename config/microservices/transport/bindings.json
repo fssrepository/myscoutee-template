@@ -7,7 +7,10 @@
       "package": "localization",
       "configuration": "Localization",
       "propertyPrefix": "localization",
-      "credential": "localizationToken"
+      "credential": "localizationToken",
+      "consumerDomains": [
+        "email"
+      ]
     },
     {
       "domain": "chat",
@@ -36,6 +39,9 @@
       "producerDomains": [
         "accounts",
         "platform"
+      ],
+      "consumerDomains": [
+        "platform"
       ]
     },
     {
@@ -45,7 +51,10 @@
       "configuration": "NotificationDelivery",
       "propertyPrefix": "notification-delivery",
       "credential": "notificationDeliveryToken",
-      "credentialProperty": "command-token"
+      "credentialProperty": "command-token",
+      "consumerDomains": [
+        "accounts"
+      ]
     },
     {
       "domain": "platform",
@@ -61,7 +70,11 @@
       "package": "platform",
       "configuration": "DeploymentBranding",
       "propertyPrefix": "deployment-branding",
-      "credential": "deploymentBrandingToken"
+      "credential": "deploymentBrandingToken",
+      "consumerDomains": [
+        "email",
+        "notifications"
+      ]
     },
     {
       "domain": "email",
@@ -94,7 +107,11 @@
       "package": "platform",
       "configuration": "AuthenticationMode",
       "propertyPrefix": "authentication-mode",
-      "credential": "authenticationModeToken"
+      "credential": "authenticationModeToken",
+      "consumerDomains": [
+        "chat",
+        "notifications"
+      ]
     },
     {
       "domain": "platform",
@@ -117,6 +134,9 @@
           "method": "POST",
           "path": "/_internal/v1/accounts/selected-profile"
         }
+      ],
+      "consumerDomains": [
+        "notifications"
       ]
     },
     {
@@ -239,6 +259,9 @@
       "consumerApis": [
         "com.raxim.myscoutee.domain.access.api.RequiresPolicy",
         "com.raxim.myscoutee.domain.access.api.RequiresPolicies"
+      ],
+      "consumerDomains": [
+        "media"
       ]
     },
     {
@@ -283,6 +306,9 @@
         "integrations",
         "content",
         "community",
+        "media"
+      ],
+      "consumerDomains": [
         "media"
       ]
     },
@@ -357,6 +383,9 @@
         "content",
         "events",
         "integrations"
+      ],
+      "consumerDomains": [
+        "chat"
       ]
     },
     {
@@ -423,6 +452,9 @@
       "credentialProperty": "command-token",
       "producerDomains": [
         "notifications"
+      ],
+      "consumerDomains": [
+        "notifications"
       ]
     },
     {
@@ -435,6 +467,9 @@
       "credentialProperty": "command-token",
       "producerDomains": [
         "email"
+      ],
+      "consumerDomains": [
+        "email"
       ]
     },
     {
@@ -446,6 +481,9 @@
       "credential": "roleAttentionEventsToken",
       "credentialProperty": "command-token",
       "producerDomains": [
+        "notifications"
+      ],
+      "consumerDomains": [
         "notifications"
       ]
     },
@@ -544,7 +582,10 @@
       "package": "email",
       "configuration": "EmailLinks",
       "propertyPrefix": "email-links",
-      "credential": "emailLinksToken"
+      "credential": "emailLinksToken",
+      "consumerDomains": [
+        "accounts"
+      ]
     },
     {
       "domain": "media",

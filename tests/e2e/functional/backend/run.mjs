@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Template composition of the unchanged upstream collection and session runners.
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseCommonArgs, runCollection } from '@fssrepository/myscoutee-e2e/shared/collection-runner.mjs';
@@ -14,9 +15,19 @@ const baseUrl = process.env.E2E_SERVER_BASE_URL ?? 'https://127.0.0.1';
 const apiPrefix = process.env.E2E_API_PREFIX ?? '/api';
 const artifactsDir = path.resolve(rootDir, '../../../../.e2e-artifacts/functional/backend');
 const sessions = nativeDemoSessions(baseUrl, { apiPrefix });
+// The sequential OAuth flows share nginx's per-address 30 requests/s budget.
+// Pace the functional client before HTTP timing starts. Keep 429 responses visible.
+const requestIntervalMs = 1000 / 30;
+let nextRequestAt = 0;
+async function headersForRequest(method, url, options) {
+  const wait = nextRequestAt - performance.now();
+  if (wait > 0) await delay(Math.ceil(wait));
+  nextRequestAt = performance.now() + requestIntervalMs;
+  return sessions.headersForRequest(method, url, options);
+}
 const ctx = {
   nativeSessions: sessions,
-  http: createHttpClient({ baseUrl, headersForRequest: sessions.headersForRequest }),
+  http: createHttpClient({ baseUrl, headersForRequest }),
   mode: process.env.E2E_SERVER_MODE ?? 'contract',
   vars: { ...fixtures, apiPrefix },
   defaultMaxMs: Number(process.env.E2E_DEFAULT_MAX_MS ?? 5000)

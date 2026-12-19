@@ -20,6 +20,8 @@ import importlib.util
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[5]
+PACKAGING = Path(os.environ.get('MYSCOUTEE_PACKAGING_SOURCE',
+                 ROOT / 'config/packaging/node_modules/@fssrepository/myscoutee-packaging'))
 
 
 def origin(value):
@@ -50,23 +52,31 @@ def prepare_notification(args):
     project = json.loads((ROOT / 'config/packaging/release-project.json').read_text())['packageName']
     if not re.fullmatch(r'[a-z0-9][a-z0-9+.-]+', project):
         raise ValueError('Invalid release project package name.')
+    suffix = subprocess.check_output(['bash', '-ec', """
+        source "$1/release/lib/release-config.sh"
+        source "$1/release/lib/release-project.sh"
+        if declare -F release_project_suffix >/dev/null; then
+            RELEASE_PROJECT_LANGUAGE="$(release_backend_language "$2")"
+            release_project_suffix "$3"
+        fi
+    """, 'fixture-version', str(PACKAGING), str(ROOT), args.version], text=True)
     args.release.mkdir(parents=True, mode=0o700)
     with tempfile.TemporaryDirectory(prefix='notification-release-') as work:
         package = Path(work) / 'package'
         control = package / 'DEBIAN'
         control.mkdir(parents=True)
         control.chmod(0o755)
-        (control / 'control').write_text('Package: ' + project + '\nVersion: ' + args.version.replace('-', '~')
+        (control / 'control').write_text('Package: ' + project + '\nVersion: ' + args.version.replace('-', '~') + suffix
             + '\nArchitecture: all\nMaintainer: MyScoutee QA <qa@myscoutee.invalid>\n'
             + 'Description: Inert notification fixture; cannot be installed\n')
         (control / 'preinst').write_text('#!/bin/sh\necho "Notification fixture cannot be installed" >&2\nexit 1\n')
         (control / 'preinst').chmod(0o755)
-        deb = args.release / (project + '_' + args.version + '_all.deb')
+        deb = args.release / (project + '_' + args.version + suffix + '_all.deb')
         subprocess.run(['dpkg-deb', '--root-owner-group', '--build', str(package), str(deb)], check=True)
         client_tools = args.release / (project + '-client-tools_' + args.version + '.tar.gz')
-        subprocess.run(['node', str(ROOT / 'config/packaging/node_modules/@fssrepository/myscoutee-packaging/bin/packaging.mjs'), '--project-root', str(ROOT), 'client-tools'], check=True,
+        subprocess.run(['node', str(PACKAGING / 'bin/packaging.mjs'), '--project-root', str(ROOT), 'client-tools'], check=True,
             env={**os.environ, 'MYSCOUTEE_VERSION': args.version, 'MYSCOUTEE_DIST_DIR': str(args.release.resolve())})
-        spec = importlib.util.spec_from_file_location('release_bundle', Path(os.environ.get('MYSCOUTEE_PACKAGING_SOURCE', ROOT.parent / 'myscoutee-packaging')) / 'release/signing/prepare-release.py')
+        spec = importlib.util.spec_from_file_location('release_bundle', PACKAGING / 'release/signing/prepare-release.py')
         bundle = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(bundle)
         bundle.prepare_release(deb, client_tools, key, 'v' + args.version,
@@ -124,7 +134,7 @@ def prepare(args):
                 or digest(package) != manifest['artifact_sha256']):
             raise ValueError('Package bytes differ from the signed source metadata.')
         actual_version = subprocess.check_output(['dpkg-deb', '-f', str(package), 'Version'], text=True).strip().replace('~', '-')
-        if actual_version != version:
+        if re.sub(r'-(java|go|rust)$', '', actual_version) != version:
             raise ValueError('Package internal version differs from its release metadata.')
         manifest['artifact_url'] = base + prefix + package.name
         manifest['release_notes_url'] = base + f'/{args.repository}/releases/tag/{tag}'
@@ -133,7 +143,8 @@ def prepare(args):
         source = target / 'manifest.source.json'
         source.write_text(json.dumps(manifest) + '\n')
         signed = target / 'myscoutee-update.json'
-        subprocess.run(['python3', str(ROOT / 'config/packaging/node_modules/@fssrepository/myscoutee-packaging/release/signing/sign-update-manifest.py'),
+        subprocess.run(['python3', str(PACKAGING / 'release/signing/sign-update-manifest.py'),
+                        '--compatibility-policy', str(ROOT / 'config/packaging/release/update-compatibility-policy.json'),
                         '--private-key', str(key), '--manifest', str(source), '--output', str(signed)], check=True)
         if args.copy_assets:
             copied = target / package.name

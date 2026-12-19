@@ -2,7 +2,7 @@
 
 ARG NGINX_BASE_IMAGE=ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990
 FROM ${NGINX_BASE_IMAGE}
-ARG MYSCOUTEE_VERSION=1.5.2
+ARG MYSCOUTEE_VERSION=1.6.0
 LABEL io.myscoutee.service="nginx" \
       io.myscoutee.package-version="${MYSCOUTEE_VERSION}"
 COPY --chmod=u=rwX,go=rX --from=nginx-config http/public-routes.map /etc/nginx/public-routes.map

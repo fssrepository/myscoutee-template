@@ -64,6 +64,9 @@ seed_file_fingerprints() {
 seed_files() {
   find "${watch_root}" -maxdepth 1 \( -type f -o -type l \) -name '*.json' \
     ! -name 'i18n_bundles.json' -print0 | sort -z
+  if [[ -f "$seed_root/server-i18n.json" ]]; then
+    printf '%s\0' "$seed_root/server-i18n.json"
+  fi
   # Publish the i18n version only after every changed message document has
   # been imported. Otherwise the API may cache a new version while the
   # replacement i18n_messages collection is still empty or incomplete.
@@ -101,6 +104,10 @@ run_import_all() {
 
 run_import_file() {
   local file="$1"
+  # A change in either message file replaces the combined catalog once.
+  if [[ "$file" == "$seed_root/server-i18n.json" ]]; then
+    file="$watch_root/i18n_messages.json"
+  fi
   MONGO_IMPORT_HOST="${mongo_host}" \
   MONGO_IMPORT_PORT="${mongo_port}" \
   MONGO_IMPORT_USERNAME="${mongo_username}" \
