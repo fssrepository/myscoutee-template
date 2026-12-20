@@ -1,0 +1,14 @@
+{
+  "libraries": [
+    "s3",
+    "s3.http"
+  ],
+  "starters": [
+    "web",
+    "actuator",
+    "security",
+    "validation",
+    "data-mongodb",
+    "cache"
+  ]
+}

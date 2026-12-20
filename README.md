@@ -44,7 +44,7 @@ When reusing a Java checkout from 1.5.2, run
 `(cd server/app/java && ./gradlew clean)` once before the local build.
 The ownership check rejects stale classes moved to Base. For unpublished
 Base builds, set `MYSCOUTEE_BASE_REPOSITORY` to the local Maven repository
-URI for Gradle. The Java E2E Docker build uses GitHub Packages.
+URI for Gradle. The [E2E launcher](tests/e2e/README.md#disposable-e2e-stack) also accepts this override.
 
 The 1.6.0 Debian package and server image include the selected language.
 The other Compose services share image tags across languages. For the

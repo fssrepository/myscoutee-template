@@ -2,9 +2,8 @@
   "schemaVersion": 1,
   "projectName": "myscoutee-template-microservices",
   "version": "1.6.0",
-  "sharedJavaIncludes": [
-    "common/config/NotificationParameters.java"
-  ],
+  "sharedJavaIncludes": [],
+  "sharedBaseModules": ["defaults-transport"],
   "sharedConfigurationImports": [
     "com.raxim.myscoutee.common.controller.MobileBuildResponseAdvice"
   ],
@@ -18,20 +17,6 @@
         "integrations",
         "showcase"
       ],
-      "libraries": [
-        "firebase",
-        "bouncycastle"
-      ],
-      "starters": [
-        "web",
-        "actuator",
-        "security",
-        "validation",
-        "data-mongodb",
-        "data-redis",
-        "cache",
-        "data-rest"
-      ],
       "memoryMiB": 1024,
       "heapMiB": 512,
       "runtimeStage": "jre-runtime"
@@ -43,19 +28,6 @@
         "email",
         "localization"
       ],
-      "libraries": [
-        "firebase"
-      ],
-      "starters": [
-        "web",
-        "actuator",
-        "security",
-        "validation",
-        "data-mongodb",
-        "data-redis",
-        "cache",
-        "websocket"
-      ],
       "memoryMiB": 768,
       "heapMiB": 384,
       "runtimeStage": "jre-runtime"
@@ -64,18 +36,6 @@
       "domains": [
         "media"
       ],
-      "libraries": [
-        "s3",
-        "s3.http"
-      ],
-      "starters": [
-        "web",
-        "actuator",
-        "security",
-        "validation",
-        "data-mongodb",
-        "cache"
-      ],
       "memoryMiB": 768,
       "heapMiB": 384,
       "runtimeStage": "media-runtime"
@@ -83,17 +43,6 @@
     "help": {
       "domains": [
         "help"
-      ],
-      "libraries": [
-        "jsoup"
-      ],
-      "starters": [
-        "web",
-        "actuator",
-        "security",
-        "validation",
-        "data-mongodb",
-        "cache"
       ],
       "memoryMiB": 512,
       "heapMiB": 256,

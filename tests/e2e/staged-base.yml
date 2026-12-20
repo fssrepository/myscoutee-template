@@ -1,0 +1,7 @@
+services:
+  server:
+    build:
+      additional_contexts:
+        staged-base: ${E2E_MAVEN_DIRECTORY:?Set by tests/e2e/start.sh}
+      args:
+        MYSCOUTEE_BASE_REPOSITORY: file:///staged-base

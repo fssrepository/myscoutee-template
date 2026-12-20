@@ -12,6 +12,13 @@ repository root to install the locked shared E2E package.
 
 ## Disposable E2E stack
 
+Run `tests/e2e/start.sh` from the repository root for a local source build.
+It rebuilds the selected server, MongoDB seed and supporting images sequentially
+before starting Compose. The Docker cache can reuse unchanged layers. A tag alone
+cannot identify a build made before a schema change. For unpublished Java modules,
+stage Base with `./gradlew publishRelease` and export `MYSCOUTEE_BASE_REPOSITORY`
+as the absolute `file://` URI of its `build/repository` directory.
+
 Stop dev and KVM first. This stack uses built runtime images, its own named
 volumes and `e2e_db`, without watchers or source bind mounts. Its committed
 credentials and local certificate are only for this disposable test deployment.
@@ -19,10 +26,7 @@ REAL/DEMO both address the isolated E2E database, following the native E2E mode.
 
 ```sh
 docker compose --env-file server/docker-dev.env -f server/docker-compose-dev.yml stop
-for service in nginx server mongodb minio mcp; do
-  docker compose --parallel 1 -f server/docker-compose.e2e.yml build "$service" || exit
-done
-docker compose -f server/docker-compose.e2e.yml up -d --no-build --wait
+tests/e2e/start.sh
 docker compose -f server/docker-compose.e2e.yml \
   cp nginx:/etc/nginx/keys/nginx.crt /tmp/myscoutee-template-e2e-nginx-ca.pem
 

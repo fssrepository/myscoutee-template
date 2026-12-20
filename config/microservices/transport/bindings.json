@@ -9,6 +9,7 @@
       "propertyPrefix": "localization",
       "credential": "localizationToken",
       "consumerDomains": [
+        "accounts",
         "email"
       ]
     },
@@ -18,7 +19,10 @@
       "package": "chat",
       "configuration": "ChatMediaVisibility",
       "propertyPrefix": "chat-media",
-      "credential": "chatMediaToken"
+      "credential": "chatMediaToken",
+      "consumerDomains": [
+        "access"
+      ]
     },
     {
       "domain": "chat",
@@ -26,7 +30,11 @@
       "package": "chat",
       "configuration": "ChatDirectory",
       "propertyPrefix": "chat-directory",
-      "credential": "chatDirectoryToken"
+      "credential": "chatDirectoryToken",
+      "consumerDomains": [
+        "access",
+        "integrations"
+      ]
     },
     {
       "domain": "notifications",
@@ -53,7 +61,9 @@
       "credential": "notificationDeliveryToken",
       "credentialProperty": "command-token",
       "consumerDomains": [
-        "accounts"
+        "accounts",
+        "chat",
+        "notifications"
       ]
     },
     {
@@ -62,7 +72,13 @@
       "package": "platform",
       "configuration": "AdministratorSettings",
       "propertyPrefix": "administrator-settings",
-      "credential": "administratorSettingsToken"
+      "credential": "administratorSettingsToken",
+      "consumerDomains": [
+        "accounts",
+        "administration",
+        "integrations",
+        "notifications"
+      ]
     },
     {
       "domain": "platform",
@@ -82,7 +98,10 @@
       "package": "email",
       "configuration": "EmailRendering",
       "propertyPrefix": "email-rendering",
-      "credential": "emailRenderingToken"
+      "credential": "emailRenderingToken",
+      "consumerDomains": [
+        "accounts"
+      ]
     },
     {
       "domain": "accounts",
@@ -99,6 +118,10 @@
         "affinity",
         "content",
         "operator"
+      ],
+      "consumerDomains": [
+        "administration",
+        "chat"
       ]
     },
     {
@@ -109,6 +132,7 @@
       "propertyPrefix": "authentication-mode",
       "credential": "authenticationModeToken",
       "consumerDomains": [
+        "administration",
         "chat",
         "notifications"
       ]
@@ -119,7 +143,10 @@
       "package": "platform",
       "configuration": "OperatorNotificationSettings",
       "propertyPrefix": "operator-notification-settings",
-      "credential": "operatorNotificationSettingsToken"
+      "credential": "operatorNotificationSettingsToken",
+      "consumerDomains": [
+        "notifications"
+      ]
     },
     {
       "domain": "accounts",
@@ -136,6 +163,8 @@
         }
       ],
       "consumerDomains": [
+        "accounts",
+        "chat",
         "notifications"
       ]
     },
@@ -152,6 +181,9 @@
           "method": "POST",
           "path": "/_internal/v1/accounts/profile-read-state/counters"
         }
+      ],
+      "consumerDomains": [
+        "chat"
       ]
     },
     {
@@ -261,6 +293,10 @@
         "com.raxim.myscoutee.domain.access.api.RequiresPolicies"
       ],
       "consumerDomains": [
+        "accounts",
+        "chat",
+        "help",
+        "integrations",
         "media"
       ]
     },
@@ -286,6 +322,9 @@
           "method": "POST",
           "path": "/_internal/v1/accounts/devices/remove"
         }
+      ],
+      "consumerDomains": [
+        "chat"
       ]
     },
     {
@@ -309,6 +348,8 @@
         "media"
       ],
       "consumerDomains": [
+        "accounts",
+        "integrations",
         "media"
       ]
     },
@@ -330,6 +371,11 @@
         "groups",
         "help",
         "notifications"
+      ],
+      "consumerDomains": [
+        "accounts",
+        "chat",
+        "notifications"
       ]
     },
     {
@@ -341,6 +387,9 @@
       "credential": "chatPrivacyToken",
       "credentialProperty": "command-token",
       "producerDomains": [
+        "accounts"
+      ],
+      "consumerDomains": [
         "accounts"
       ]
     },
@@ -354,6 +403,9 @@
       "credentialProperty": "command-token",
       "producerDomains": [
         "accounts"
+      ],
+      "consumerDomains": [
+        "accounts"
       ]
     },
     {
@@ -365,6 +417,9 @@
       "credential": "notificationPrivacyToken",
       "credentialProperty": "command-token",
       "producerDomains": [
+        "accounts"
+      ],
+      "consumerDomains": [
         "accounts"
       ]
     },
@@ -385,6 +440,7 @@
         "integrations"
       ],
       "consumerDomains": [
+        "accounts",
         "chat"
       ]
     },
@@ -428,6 +484,9 @@
       "credentialProperty": "command-token",
       "producerDomains": [
         "chat"
+      ],
+      "consumerDomains": [
+        "chat"
       ]
     },
     {
@@ -439,6 +498,9 @@
       "credential": "accountNotificationsToken",
       "credentialProperty": "command-token",
       "producerDomains": [
+        "notifications"
+      ],
+      "consumerDomains": [
         "notifications"
       ]
     },
@@ -510,6 +572,9 @@
           "method": "POST",
           "path": "/_internal/v1/notifications/notification-reads/unread"
         }
+      ],
+      "consumerDomains": [
+        "integrations"
       ]
     },
     {
@@ -523,6 +588,9 @@
       "producerDomains": [
         "help",
         "operator"
+      ],
+      "consumerDomains": [
+        "help"
       ]
     },
     {
@@ -534,6 +602,9 @@
       "credential": "emailSendingToken",
       "credentialProperty": "command-token",
       "producerDomains": [
+        "accounts"
+      ],
+      "consumerDomains": [
         "accounts"
       ]
     },
@@ -574,6 +645,9 @@
           "method": "POST",
           "path": "/_internal/v1/chat/chat-queries/querymessagespage_3"
         }
+      ],
+      "consumerDomains": [
+        "integrations"
       ]
     },
     {
@@ -603,7 +677,12 @@
       "domain": "administration",
       "api": "AdministratorClassification",
       "configuration": "SharedProfilePoliciesConfiguration",
-      "reason": "Complete stateless classification is defined once in the canonical API; it has no owner database or runtime state."
+      "reason": "Complete stateless classification is defined once in the canonical API; it has no owner database or runtime state.",
+      "consumerDomains": [
+        "access",
+        "chat",
+        "integrations"
+      ]
     },
     {
       "domain": "platform",
@@ -613,13 +692,20 @@
       ],
       "includeOwner": true,
       "configuration": "SharedSchedulingConfiguration",
-      "reason": "The single canonical parameter reader uses ConfigurationCatalog and scoped JobGroupContext, with no persistence, workers or platform secrets. Reused in every consuming assembly; ConfigurationCatalog lists these consumer APIs for transport wiring."
+      "reason": "The single canonical parameter reader uses ConfigurationCatalog and scoped JobGroupContext, with no persistence, workers or platform secrets. Reused in every consuming assembly; ConfigurationCatalog lists these consumer APIs for transport wiring.",
+      "consumerDomains": [
+        "accounts",
+        "notifications"
+      ]
     },
     {
       "domain": "media",
       "api": "MediaSessionAccess",
       "configuration": "SharedMediaSessionConfiguration",
-      "reason": "The canonical HTTP cookie adapter uses native or remote account session operations; servlet request/response and Authentication never cross HTTP as serialized values. Media owner imports the same adapter through canonical MediaSessionConfiguration."
+      "reason": "The canonical HTTP cookie adapter uses native or remote account session operations; servlet request/response and Authentication never cross HTTP as serialized values. Media owner imports the same adapter through canonical MediaSessionConfiguration.",
+      "consumerDomains": [
+        "accounts"
+      ]
     }
   ]
 }

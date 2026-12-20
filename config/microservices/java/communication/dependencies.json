@@ -1,0 +1,15 @@
+{
+  "libraries": [
+    "firebase"
+  ],
+  "starters": [
+    "web",
+    "actuator",
+    "security",
+    "validation",
+    "data-mongodb",
+    "data-redis",
+    "cache",
+    "websocket"
+  ]
+}

@@ -254,5 +254,23 @@ elif [ "${MONGO_IMPORT_ALL_SEED_DATABASES:-false}" = "true" ]; then
 else
   import_seed_directory "${db_name}" "${seed_dir_name}"
 fi
-# The official Mongo entrypoint sources this file. Return control to it so it
-# can stop the temporary daemon and exec the final mongod; never exit its shell.
+
+# The official entrypoint sources this hook for a new data directory only.
+# Its --shutdown waits for mongod.lock to clear, which can precede release
+# of the listener. Keep the original shutdown and final mongod arguments.
+if [[ ${BASH_SOURCE[0]} != "$0" && ${1:-} == mongod ]]; then
+  init_pid=$(<"${pidfile:?Missing temporary MongoDB PID file}")
+  [[ "$init_pid" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid temporary MongoDB PID' >&2; return 1; }
+  set -- bash -ec '
+    pid=$1
+    shift
+    while state=$(ps -p "$pid" -o stat=) && [[ $state != Z* ]]; do
+      if (( SECONDS >= 30 )); then
+        echo "Temporary mongod $pid did not exit" >&2
+        exit 1
+      fi
+      sleep 0.05
+    done
+    exec "$@"
+  ' wait-for-mongo-init "$init_pid" "$@"
+fi

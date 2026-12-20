@@ -17,4 +17,19 @@ export async function assertResponse({ ctx, result, request }) {
   });
   assert.equal(peer.data.length, 1);
   assert.equal(peer.data[0].id, chat.id);
+  const path = `${ctx.vars.apiPrefix}/activities/chats/${chat.id}`;
+  const get = async (suffix, params) => (await ctx.http.get(path + suffix, {
+    headers: request.headers, params: { ...request.params, ...params }
+  })).data;
+  const header = await get('/header-sync', {});
+  assert.equal(header.changed, true);
+  assert.equal((await get('/header-sync', { knownRevision: header.revision })).changed, false);
+  const olderId = messages.data.items[1].id;
+  const older = await get('/messages', { targetMessageId: olderId, limit: 1 });
+  assert.deepEqual(older.items.map(item => item.id), [olderId]);
+  assert.equal(older.nextCursor, null);
+  await ctx.http.get(`${ctx.vars.apiPrefix}/activities/chats/page`, {
+    headers: request.headers, expectedStatus: 403,
+    params: { userId: ctx.vars.userId, contextFilter: 'service', adminServiceOnly: true }
+  });
 }

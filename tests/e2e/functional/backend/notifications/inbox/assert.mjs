@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-export function assertResponse({ ctx, result }) {
+export async function assertResponse({ ctx, result, request }) {
   const { records, total, unreadCount, nextCursor } = result.data;
   assert.ok(Array.isArray(records));
   assert.ok(Number.isInteger(total) && total >= records.length);
@@ -14,5 +14,11 @@ export function assertResponse({ ctx, result }) {
     assert.equal(records.filter(record => !record.readAtIso).length, unreadCount);
   } else {
     assert.ok(typeof nextCursor === 'string' && nextCursor.length > 0);
+  }
+  const cursor = Buffer.from('new\n2026-03-01T12:00:00Z\nexample').toString('base64url');
+  for (const filters of [{ bucket: 'unknown' }, { bucket: 'all', cursor }]) {
+    await ctx.http.get(`${ctx.vars.apiPrefix}/notifications`, {
+      headers: request.headers, params: { ...request.params, ...filters }, expectedStatus: 400
+    });
   }
 }

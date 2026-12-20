@@ -1,0 +1,16 @@
+{
+  "libraries": [
+    "firebase",
+    "bouncycastle"
+  ],
+  "starters": [
+    "web",
+    "actuator",
+    "security",
+    "validation",
+    "data-mongodb",
+    "data-redis",
+    "cache",
+    "data-rest"
+  ]
+}

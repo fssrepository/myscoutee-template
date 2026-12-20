@@ -3,6 +3,8 @@
 ARG E2E_BUILD_IMAGE=eclipse-temurin:25.0.2_10-jdk
 ARG E2E_RUNTIME_IMAGE=eclipse-temurin:25.0.2_10-jre-alpine
 
+# The optional Compose build context supplies staged Maven binaries during local qualification.
+FROM scratch AS staged-base
 FROM ${E2E_BUILD_IMAGE} AS builder
 
 ARG MYSCOUTEE_VERSION=1.6.0
@@ -15,7 +17,9 @@ COPY app/java/gradle/ ./gradle/
 COPY app/java/build.gradle ./build.gradle
 COPY app/java/src/main/ ./src/main/
 
-RUN --mount=type=secret,id=github-packages,target=/root/.gradle/gradle.properties,required=true \
+ARG MYSCOUTEE_BASE_REPOSITORY
+RUN --mount=type=bind,from=staged-base,target=/staged-base \
+    --mount=type=secret,id=github-packages,target=/root/.gradle/gradle.properties,required=true \
     --mount=type=cache,id=myscoutee-template-e2e-gradle,target=/root/.gradle \
     ./gradlew \
       --no-daemon \
