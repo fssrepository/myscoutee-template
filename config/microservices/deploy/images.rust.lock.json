@@ -31,10 +31,10 @@
     },
     "frontend": {
       "source": "myscoutee-template-service-frontend:1.6.0-java",
-      "id": "sha256:f94a235237998263567d6b543e742a9321951bfddb2daacb5071c05b59d361ea",
-      "contentFingerprint": "sha256:2712a76dc58d75c6c54f21d83fbcaec15e3fd3d230e515d101bc819ff622b1db",
+      "id": "sha256:f05d9829914a82be5d0e26127c15a2098b4a292964d111f2cc85517a5628432c",
+      "contentFingerprint": "sha256:b730ee580739bab4b2132886e758a53dcf1669f28df4ec119193596fbc009836",
       "sourceDigests": [],
-      "reference": "docker.io/library/myscoutee-template-service-frontend:1.6.0-java-f94a23523799"
+      "reference": "docker.io/library/myscoutee-template-service-frontend:1.6.0-java-f05d9829914a"
     },
     "mongodb": {
       "source": "mongo:8.0.4",
