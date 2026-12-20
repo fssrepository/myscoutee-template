@@ -7,6 +7,18 @@
     [
       "identity",
       "/api/auth/me/profile-ext?userId={user}"
+    ],
+    [
+      "communication",
+      "/api/activities/chats/page?userId={user}&limit=2"
+    ],
+    [
+      "communication",
+      "/api/notifications?userId={user}&limit=2"
+    ],
+    [
+      "identity",
+      "/api/showcase/cards?page=0&pageSize=2"
     ]
   ],
   "publicDocuments": {

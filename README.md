@@ -1,6 +1,6 @@
 # MyScoutee Template
 
-A full-stack Angular and Java template extracted from MyScoutee, with authentication,
+An Angular template with seven server implementations, authentication,
 profiles, chat, calls, notifications and reusable UI components.
 
 ## Building a 1.6.0 server
@@ -9,9 +9,20 @@ Run `git submodule update --init --recursive` to populate `server/app`
 and the frontend. The server submodule pins `myscoutee-template-server`.
 Keep private runtime files in `server/secrets`.
 
-Select `java` (the default), `go` or `rust` with `SERVER_LANGUAGE` in
-`server/.env` or the shell before building. Java resolves the versioned Base
-libraries from Maven. Go and Rust builds need the matching
+Set `SERVER_LANGUAGE` in `server/.env` or the shell before building.
+
+| Value | Template server |
+| --- | --- |
+| `java` (default) | Java 25 with Spring Boot |
+| `go` | Go with net/http |
+| `rust` | Rust with Axum |
+| `python` | Python 3.13 with Starlette and Uvicorn |
+| `nodejs` | Node.js 24 with Fastify |
+| `dotnet` | ASP.NET Core on .NET 11 |
+| `php` | PHP 8.4 with Workerman |
+
+Java resolves the versioned Base libraries from Maven. The other six builds
+need the matching
 [`myscoutee-base`](https://github.com/fssrepository/myscoutee-base)
 checkout alongside this repository. Compose passes the selected language's
 directory to Docker as a build context.
@@ -22,8 +33,8 @@ export SERVER_LANGUAGE=go
 docker compose -f server/docker-compose.e2e.yml build server
 ```
 
-This builds `myscoutee-template-server:1.6.0-go-e2e`. Each image runs its own
-executable. To change languages, build or pull the selected image and
+This builds `myscoutee-template-server:1.6.0-go-e2e`. Each image includes only the
+selected server runtime. To change languages, build or pull the selected image and
 recreate the `server` service. For local development, use
 `docker compose -f server/docker-compose-dev.yml up -d --build`.
 Stop the active stack before starting another profile or running an independent

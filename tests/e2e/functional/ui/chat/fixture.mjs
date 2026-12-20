@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { queryE2eMongo } from '../../../mongo-fixture.mjs';
 
 // The native Mongo fixture transport is reused; only the template actors/data differ.
-export async function stageChatFixture() {
+export async function stageChatFixture({ createChat = true } = {}) {
   const kvm = process.env.E2E_MONGO_TRANSPORT === 'kvm';
   const installed = process.env.E2E_MONGO_TRANSPORT === 'ssh'
     && process.env.E2E_MONGO_CONTAINER === 'mongodb'
@@ -25,7 +25,7 @@ export async function stageChatFixture() {
       const user={...source,_id:ids[i],userId:ids[i],syncKey:'qa-chat:'+ids[i],name:names[i],initials:i?'QR':'QS',email:ids[i]+'@template.test',admin:false,operator:false,activeSessions:[],devices:[],qaFixture:run,
         activities:{chats:1,notifications:0,chat:{all:1,contacts:1,appSupport:0}}};
       db.users.insertOne(user);
-      db.chats.insertOne({_id:'qa-chat-owner:'+ids[i],id:chatId,ownerUserId:ids[i],channelType:'contact',memberIds:ids,title:names[1-i],avatar:i?'QS':'QR',lastMessage:'',lastSenderId:'',unread:0,revision:1,dateIso:new Date().toISOString(),qaFixture:run});
+      if (${Boolean(createChat)}) db.chats.insertOne({_id:'qa-chat-owner:'+ids[i],id:chatId,ownerUserId:ids[i],channelType:'contact',memberIds:ids,title:names[1-i],avatar:i?'QS':'QR',lastMessage:'',lastSenderId:'',unread:0,revision:1,dateIso:new Date().toISOString(),qaFixture:run});
     }
     const pair=[...ids].sort();
     db.contactChatAccess.insertOne({_id:pair[0].length+':'+pair.join(''),leftUserId:pair[0],rightUserId:pair[1],requestedBy:ids[0],status:'approved',requestedAtIso:new Date().toISOString(),decidedAtIso:new Date().toISOString(),version:0,qaFixture:run});

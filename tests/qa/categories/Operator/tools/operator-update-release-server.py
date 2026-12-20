@@ -59,7 +59,7 @@ def prepare_notification(args):
             RELEASE_PROJECT_LANGUAGE="$(release_backend_language "$2")"
             release_project_suffix "$3"
         fi
-    """, 'fixture-version', str(PACKAGING), str(ROOT), args.version], text=True)
+    """, 'fixture-version', str(PACKAGING), str(ROOT / "server"), args.version], text=True)
     args.release.mkdir(parents=True, mode=0o700)
     with tempfile.TemporaryDirectory(prefix='notification-release-') as work:
         package = Path(work) / 'package'
@@ -139,7 +139,7 @@ def prepare(args):
                 or digest(package) != manifest['artifact_sha256']):
             raise ValueError('Package bytes differ from the signed source metadata.')
         actual_version = subprocess.check_output(['dpkg-deb', '-f', str(package), 'Version'], text=True).strip().replace('~', '-')
-        if re.sub(r'-(java|go|rust)$', '', actual_version) != version:
+        if re.sub(r'-(java|go|rust|python|nodejs|dotnet|php)$', '', actual_version) != version:
             raise ValueError('Package internal version differs from its release metadata.')
         manifest['artifact_url'] = base + prefix + package.name
         manifest['release_notes_url'] = base + f'/{args.repository}/releases/tag/{tag}'

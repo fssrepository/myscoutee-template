@@ -36,3 +36,9 @@ docker/scripts/manual-qa-checkpoints/
 app/go/build/
 app/rust/build/
 app/rust/target/
+app/python/build/
+app/nodejs/build/
+app/dotnet/build/
+app/dotnet/obj/
+app/dotnet/bin/
+app/php/build/

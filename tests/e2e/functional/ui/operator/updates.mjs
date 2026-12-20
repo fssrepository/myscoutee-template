@@ -5,7 +5,7 @@ import {launchChromeBrowser} from '@fssrepository/myscoutee-e2e/functional/ui/li
 import {assertGuideTour} from '../guide/assert.mjs';
 import {assertUi} from '../entry/assert.mjs';
 import {stageOperatorConfigurationFixture} from './fixture.mjs';
-const expectedVersion = JSON.parse(readFileSync(new URL('../../../../../frontend/package.json', import.meta.url), 'utf8')).version;
+const expectedVersion = process.env.MYSCOUTEE_VERSION || JSON.parse(readFileSync(new URL('../../../../../frontend/package.json', import.meta.url), 'utf8')).version;
 const local=process.argv.includes('--local'),baseUrl=local?(process.env.E2E_LOCAL_BASE_URL??'http://127.0.0.1:4200'):process.env.E2E_SERVER_BASE_URL??'http://localhost';
 const fixture=local?null:await stageOperatorConfigurationFixture(baseUrl);
 const browser=await launchChromeBrowser({baseUrl}),page=await browser.newPage();

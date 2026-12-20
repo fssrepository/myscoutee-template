@@ -4,7 +4,7 @@ import {mkdir,writeFile,rm} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {stageChatFixture} from '../chat/fixture.mjs';
 import {nativeDemoSessions} from '@fssrepository/myscoutee-e2e/shared/native-demo-sessions.mjs';
-const expectedVersion = JSON.parse(readFileSync(new URL('../../../../../frontend/package.json', import.meta.url), 'utf8')).version;
+const expectedVersion = process.env.MYSCOUTEE_VERSION || JSON.parse(readFileSync(new URL('../../../../../frontend/package.json', import.meta.url), 'utf8')).version;
 export async function stageOperatorConfigurationFixture(baseUrl){
  const fixture=await stageChatFixture();
  await fixture.query(`db.users.updateOne({userId:${JSON.stringify(fixture.ids[0])}},{$set:{operator:true}})`);
@@ -44,6 +44,17 @@ export async function stageOperatorConfigurationFixture(baseUrl){
   assert.equal(publicResponse.status,200);const publicSettings=await publicResponse.json();
   assert(!('adminEmails' in publicSettings));assert(!('firebase' in publicSettings));
   assert(!('authenticationCredential' in before.firebase));assert(!('messagingCredential' in before.firebase));
+  for(const kind of ['FIREBASE_AUTHENTICATION','FIREBASE_MESSAGING']){
+   const response=await fetch(baseUrl+'/api/operator/configuration/tests',{method:'POST',headers,body:JSON.stringify({kind})});
+   assert.equal(response.status,200);
+   const result=await response.json();
+   assert.equal(result.kind,kind);
+   assert.equal(result.success,false);
+   assert.equal(result.firebase,null);
+   assert(result.message&&!result.message.startsWith('operator.configuration.'),'Demo tests use the localized unavailable message');
+  }
+  const activation=await fetch(baseUrl+'/api/operator/configuration/firebase/activate',{method:'POST',headers,body:'{}'});
+  assert.equal(activation.status,409,'Demo cannot activate a live project');
   const tls=await fetch(baseUrl+'/api/operator/configuration/tls',{headers});assert.equal(tls.status,200);
   assert.equal((await tls.json()).capability,'BACKEND_UNAVAILABLE','Demo cannot change host TLS');
   const updateStatus=await fetch(baseUrl+'/api/operator/updates',{headers});assert.equal(updateStatus.status,200);
