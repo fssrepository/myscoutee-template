@@ -26,7 +26,7 @@ if [[ ! -d "${SOURCE_FRONTEND_ROOT}" ]]; then
 fi
 
 if [[ ! -d "${SOURCE_FRONTEND_ROOT}/node_modules" ]]; then
-  echo "Error: frontend/node_modules is missing. Run npm install in the frontend workspace first." >&2
+  echo "Error: ${SOURCE_FRONTEND_ROOT}/node_modules is missing. Run npm install in the frontend workspace first." >&2
   exit 1
 fi
 
@@ -276,6 +276,18 @@ else
 fi
 
 cd "${BUILD_FRONTEND_ROOT}"
+
+# The sample ships prebuilt in Base. Refresh the branded document when
+# the application manifest or the installed package changes.
+if [[ "${FRONTEND_FRAMEWORK:-angular}" == react ]]; then
+  wait_for_dependencies
+  while true; do
+    sync_source_frontend_into_build_workspace
+    node_modules/.bin/myscoutee-react "${BUILD_OUTPUT_DIR##*/}"
+    FRONTEND_SOURCE_DIR="${BUILD_OUTPUT_DIR}" bash "${SYNC_SCRIPT}" "${BUILD_MODE}"
+    inotifywait -q -e close_write,moved_to,create "${SOURCE_FRONTEND_ROOT}" >/dev/null
+  done
+fi
 
 echo "Starting Angular watch build in isolated workspace ${BUILD_FRONTEND_ROOT} using ${BUILD_CONFIGURATION}..."
 WATCHPACK_POLLING="${WATCHPACK_POLLING:-true}" \

@@ -10,19 +10,18 @@ import (
 	devices "github.com/fssrepository/myscoutee-base/server/go/domain/chat/controller"
 	chats "github.com/fssrepository/myscoutee-base/server/go/domain/chat/service"
 	integrations "github.com/fssrepository/myscoutee-base/server/go/domain/integrations/controller"
-	localization "github.com/fssrepository/myscoutee-base/server/go/domain/localization/controller"
+	localization "github.com/fssrepository/myscoutee-base/server/go/domain/localization/transport"
 	storage "github.com/fssrepository/myscoutee-base/server/go/domain/media/service"
 	jobs "github.com/fssrepository/myscoutee-base/server/go/domain/notifications/service"
 	platform "github.com/fssrepository/myscoutee-base/server/go/domain/platform/controller"
-	profile "github.com/fssrepository/myscoutee-template-server/go/domain/accounts/controller"
-	showcase "github.com/fssrepository/myscoutee-template-server/go/domain/showcase/controller"
+	showcase "github.com/fssrepository/myscoutee-template/server/app/go/domain/showcase/controller"
 	"net/http"
 )
 
 const defaultAPK = "0"
 
 func (a *assembly) register(ctx context.Context, mux *http.ServeMux, db bootstrap.Databases) error {
-	labels, err := localization.Caches(ctx, db)
+	labels, err := localization.Caches(db)
 	if err != nil {
 		return err
 	}
@@ -62,7 +61,7 @@ func (a *assembly) register(ctx context.Context, mux *http.ServeMux, db bootstra
 	purge.Start(ctx, registries)
 	accountservice.DeletedAccountWarning{Purge: purge, Labels: labels}.Start(ctx, registries)
 	mux.HandleFunc("GET /showcase/cards", auth.Require(showcase.Cards))
-	mux.HandleFunc("POST /auth/me/realtime/long-poll", auth.Require(profile.Realtime))
+	mux.HandleFunc("POST /auth/me/realtime/long-poll", auth.Require(accounts.Realtime))
 	auth.Register(mux, nil)
 	auth.RegisterProfileWrites(mux, nil)
 	auth.RegisterLifecycle(mux, nil)

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { assert } from '@fssrepository/myscoutee-e2e/shared/assertions.mjs';
-const expectedVersion = JSON.parse(readFileSync(new URL('../../../../../frontend/package.json', import.meta.url), 'utf8')).version;
+const expectedVersion = JSON.parse(readFileSync(new URL('../../../../../frontend/angular/package.json', import.meta.url), 'utf8')).version;
 
 export async function assertUi({ page, ctx, local = ctx?.mode !== 'full', memberReady, profileSelected, role = 'member', actorId = '100000000000000000000001', actorName = 'Alex Morgan', consentExpected = true, endsSession = false }) {
   const networkStart = page.network.length;

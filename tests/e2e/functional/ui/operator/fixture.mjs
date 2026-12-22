@@ -4,7 +4,7 @@ import {mkdir,writeFile,rm} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {stageChatFixture} from '../chat/fixture.mjs';
 import {nativeDemoSessions} from '@fssrepository/myscoutee-e2e/shared/native-demo-sessions.mjs';
-const expectedVersion = process.env.MYSCOUTEE_VERSION || JSON.parse(readFileSync(new URL('../../../../../frontend/package.json', import.meta.url), 'utf8')).version;
+const expectedVersion = process.env.MYSCOUTEE_VERSION || JSON.parse(readFileSync(new URL('../../../../../frontend/angular/package.json', import.meta.url), 'utf8')).version;
 export async function stageOperatorConfigurationFixture(baseUrl){
  const fixture=await stageChatFixture();
  await fixture.query(`db.users.updateOne({userId:${JSON.stringify(fixture.ids[0])}},{$set:{operator:true}})`);

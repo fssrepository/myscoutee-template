@@ -42,7 +42,7 @@ cd myscoutee-template
 git submodule sync -- frontend
 git submodule update --init --recursive --checkout -- frontend
 cp server/.env.example server/.env
-npm --prefix frontend ci</pre>
+npm --prefix frontend/angular ci</pre>
 <p>Use the checked-in Gradle wrapper and frontend lockfile. The development environment uses Java 25, Node 24, Docker Compose and a supported Chrome/Chromium. Install frontend dependencies with <code>npm ci</code> in <code>frontend</code> after initializing the frontend. Never copy local credentials, generated databases or build caches into Git.</p></section>
 <section id="development"><h2>3. Local and HTTP development</h2>
 <p>Browser-local mode uses IndexedDB and the selected four-person seed. In <code>frontend</code>, run <code>npm run start:local</code> and open <code>http://127.0.0.1:4200</code>. It is a UI/data-adapter environment, not a backend or live WebRTC deployment.</p>
@@ -60,7 +60,7 @@ docker compose --env-file server/docker-dev.env \
 <pre>cd frontend
 NG_BUILD_MAX_WORKERS=2 NODE_OPTIONS=--max-old-space-size=3072 \
   node scripts/with-components.mjs serve --configuration local</pre>
-<p>The frontend keeps distinct local, dev, E2E, production and GitHub Pages configurations. Production output belongs to <code>frontend/prod</code>; Pages output belongs to <code>frontend/docs</code>. Frontend synchronization, runtime availability and build stamping remain part of the workflow. Preserve relative assets and the configured base path when changing the application name.</p>
+<p>The frontend keeps distinct local, dev, E2E, production and GitHub Pages configurations. Production output belongs to <code>frontend/angular/prod</code>; Pages output belongs to <code>frontend/angular/docs</code>. Frontend synchronization, runtime availability and build stamping remain part of the workflow. Preserve relative assets and the configured base path when changing the application name.</p>
 <p>Stop the active dev stack before starting KVM, E2E or another application stack. A monolith and the independent-service lab are alternate deployments, not parallel development servers.</p></section>
 <section id="testing"><h2>4. Automated qualification</h2>
 <p><code>../myscoutee-microservices/tools/run-backend-junit.sh standard</code> runs the selected Java unit tests with isolated outputs. Use its <code>--tests</code> filter for a focused change; embedded Mongo checks use the separate <code>embedded</code> group. Frontend tests use <code>npm test -- --watch=false</code>. Do not rerun every suite after each small edit.</p>

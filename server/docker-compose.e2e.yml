@@ -109,17 +109,17 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: server
-    image: ${MYSCOUTEE_E2E_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-java}-e2e}
+    image: ${MYSCOUTEE_E2E_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-go}-e2e}
     build:
       network: host
       context: .
-      dockerfile: docker/images/server/${SERVER_LANGUAGE:-java}/e2e/Dockerfile
+      dockerfile: docker/images/server/${SERVER_LANGUAGE:-go}/e2e/Dockerfile
       additional_contexts:
-        server-base: ../../myscoutee-base/server/${SERVER_LANGUAGE:-java}
+        server-base: ../../myscoutee-base/server/${SERVER_LANGUAGE:-go}
       secrets:
         - github-packages
       args:
-        SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
+        SERVER_LANGUAGE: ${SERVER_LANGUAGE:-go}
         MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.6.0}
     container_name: myscoutee-template-e2e-server
     hostname: server
@@ -204,7 +204,7 @@ services:
       secrets:
         - npmrc
       additional_contexts:
-        frontend-source: ../frontend
+        frontend-source: ../frontend/${FRONTEND_FRAMEWORK:-angular}
         nginx-config: ../config/nginx
         nginx-partitions: ./docker/conf/mongodb/e2e_db
     container_name: myscoutee-template-e2e-nginx

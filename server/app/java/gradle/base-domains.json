@@ -1,0 +1,13 @@
+{
+  "platform": "platform-defaults",
+  "accounts": "accounts-defaults",
+  "media": "media-defaults",
+  "integrations": "integrations-defaults",
+  "help": "help-defaults",
+  "localization": "localization",
+  "notifications": "notifications-defaults",
+  "chat": "chat-defaults",
+  "access": "access-defaults",
+  "administration": "administration-defaults",
+  "email": "email-defaults"
+}

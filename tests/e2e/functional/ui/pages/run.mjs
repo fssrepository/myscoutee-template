@@ -22,10 +22,10 @@ try{
  await page.setViewport({width:1440,height:950});
  await assertUi({page,local:true});
  const version=await (await fetch(baseUrl+'/app-version.json')).json();
- const production=JSON.parse(readFileSync('frontend/prod/app-version.json','utf8'));
- const pkg=JSON.parse(readFileSync('frontend/package.json','utf8'));
+ const production=JSON.parse(readFileSync('frontend/angular/prod/app-version.json','utf8'));
+ const pkg=JSON.parse(readFileSync('frontend/angular/package.json','utf8'));
  assert.equal(version.version,pkg.version);assert.equal(production.version,pkg.version);
- assert.equal(JSON.parse(readFileSync('frontend/dev/app-version.json','utf8')).version,pkg.version);
+ assert.equal(JSON.parse(readFileSync('frontend/angular/dev/app-version.json','utf8')).version,pkg.version);
  assert.equal(page.pageErrors.length,0);
  const evidence={task:'15.3',status:'DONE',date:'2026-10-12',scope:'Built Pages artifact served under its deployment prefix with the actual 404 redirect document. Publication is task 29.3.',pagesVersion:version,productionVersion:production,devVersion:pkg.version,mobileLayout:layout,checks:['Mobile Explore below title, loaded logo, no horizontal overflow','Operator-seeded browser title','Native entry consent/profile selection, local persistence and logout','Privacy/terms/home deep links through the Pages redirect','No unexpected failed assets, Java API calls or browser errors','DEV/production/Pages application version agreement']};
  writeFileSync('.e2e-artifacts/qualification/MSC122_TEMPLATE_PAGES_140_20261012.json',JSON.stringify(evidence,null,2)+'\n');

@@ -1,0 +1,17 @@
+[package]
+name = "myscoutee-template-server"
+version = "1.6.0-rust"
+edition = "2024"
+publish = false
+
+[features]
+transport = ["myscoutee-base/transport"]
+
+[dependencies]
+myscoutee-base = { path = "../../myscoutee-base/server/rust", version = "=1.6.0-rust" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+axum = "0.8"
+serde_json = "1"
+mongodb = "3"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }

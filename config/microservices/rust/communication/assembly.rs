@@ -26,6 +26,7 @@ pub async fn register(db: &Databases) -> Result<super::Assembly, Error> {
         Some(inbox.clone()),
     );
     let app = localized
+        .merge(localization::transport::routes(labels.clone())?)
         .merge(email::controller::routes(login.clone(), labels))
         .merge(chat::transport::chat_privacy::routes(db)?)
         .merge(notifications::transport::notification_privacy::routes(db)?)

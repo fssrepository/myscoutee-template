@@ -2,7 +2,6 @@
 declare(strict_types=1);
 namespace MyScoutee;
 require __DIR__ . "/../showcase/cards.php";
-require __DIR__ . "/../accounts/realtime.php";
 
 return [
     "modules" => [

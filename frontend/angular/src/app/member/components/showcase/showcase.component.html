@@ -1,0 +1,5 @@
+<div class="activities-popup" data-guide-surface="home">
+  <app-smart-list data-guide-field="activity-list" [config]="config" [loadPage]="service.loadPage" [query]="listQuery()"
+    [itemTemplate]="cardTemplate" />
+  <ng-template #cardTemplate let-item><app-info-card [card]="item.card" /></ng-template>
+</div>

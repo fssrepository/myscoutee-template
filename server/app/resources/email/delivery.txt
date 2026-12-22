@@ -1,0 +1,7 @@
+{{product}}
+
+{{body}}
+
+{{sender}}: {{address}}
+{{action}}: {{link}}
+https://myscoutee.com

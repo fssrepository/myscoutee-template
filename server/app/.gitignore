@@ -1,0 +1,10 @@
+**/.gradle/
+**/build/
+**/secrets/
+.env
+.env.*
+*.log
+/rust/target/
+/dotnet/bin/
+/dotnet/obj/
+/python/**/__pycache__/

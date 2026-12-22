@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "android": "myscoutee-android",
+    "ios": "myscoutee-ios",
+    "verify:apk": "myscoutee-verify-apk"
+  },
+  "devDependencies": {
+    "@fssrepository/myscoutee-base-mobile": "1.6.0-mobile"
+  }
+}

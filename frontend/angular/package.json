@@ -1,0 +1,93 @@
+{
+  "name": "myscoutee-template",
+  "version": "1.5.2",
+  "scripts": {
+    "ng": "ng",
+    "start": "npm run start:local",
+    "start:local": "bash -lc 'set -o pipefail; mkdir -p .agent/logs; WATCHPACK_POLLING=true NG_BUILD_MAX_WORKERS=12 ng serve myscoutee --configuration local 2>&1 | tee .agent/logs/ng-serve-local.log'",
+    "start:dev": "bash -lc 'set -o pipefail; mkdir -p .agent/logs; WATCHPACK_POLLING=true NG_BUILD_MAX_WORKERS=12 ng serve myscoutee --configuration dev 2>&1 | tee .agent/logs/ng-serve-dev.log'",
+    "start:e2e": "bash -lc 'set -o pipefail; mkdir -p .agent/logs; WATCHPACK_POLLING=true NG_BUILD_MAX_WORKERS=12 ng serve myscoutee --configuration e2e 2>&1 | tee .agent/logs/ng-serve-e2e.log'",
+    "start:pcores": "npm run start:local",
+    "start:log": "npm run start",
+    "start:nolog": "WATCHPACK_POLLING=true NG_BUILD_MAX_WORKERS=12 ng serve myscoutee --configuration local",
+    "start:prod": "bash -lc 'set -o pipefail; mkdir -p .agent/logs; WATCHPACK_POLLING=true NG_BUILD_MAX_WORKERS=12 ng serve myscoutee --configuration production-serve 2>&1 | tee .agent/logs/ng-serve-prod.log'",
+    "start:events": "bash scripts/watch-ng-serve-log.sh",
+    "start:wait-build": "bash scripts/watch-ng-serve-log.sh --once",
+    "build": "npm run build:local",
+    "build:local": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration local",
+    "build:dev": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration dev",
+    "build:e2e": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration e2e",
+    "build:github": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration github --base-href /myscoutee-template-frontend/ && FRONTEND_BUILD_OUTPUT_DIR=docs FRONTEND_BUILD_PROFILE=standalone node scripts/stamp-prod-build.js && touch docs/.nojekyll",
+    "build:pcores": "npm run build:local",
+    "build:log": "bash -lc 'set -o pipefail; mkdir -p .agent/logs; NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration local 2>&1 | tee .agent/logs/ng-build-local.log'",
+    "build:prod": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration production && FRONTEND_BUILD_OUTPUT_DIR=prod node scripts/stamp-prod-build.js",
+    "build:prod:pcores": "npm run build:prod",
+    "build:prod:log": "bash -lc 'set -o pipefail; mkdir -p .agent/logs; NG_BUILD_MAX_WORKERS=12 ng build myscoutee --configuration production 2>&1 | tee .agent/logs/ng-build-prod.log && FRONTEND_BUILD_OUTPUT_DIR=prod node scripts/stamp-prod-build.js 2>&1 | tee -a .agent/logs/ng-build-prod.log'",
+    "watch": "npm run watch:dev",
+    "watch:dev": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --watch --configuration dev",
+    "watch:e2e": "NG_BUILD_MAX_WORKERS=12 ng build myscoutee --watch --configuration e2e",
+    "watch:pcores": "npm run watch:dev",
+    "watch:log": "bash -lc 'mkdir -p .agent/logs; NG_BUILD_MAX_WORKERS=12 ng build myscoutee --watch --configuration dev 2>&1 | tee .agent/logs/ng-watch-dev.log'",
+    "test": "ng test myscoutee",
+    "test:coverage": "npm test -- --watch=false --coverage",
+    "generate:i18n-seeds": "node scripts/generate-i18n-mongo-seed.js",
+    "audit:i18n-seeds": "node scripts/audit-i18n-mongo-seed.js"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "packageManager": "npm@11.8.0",
+  "dependencies": {
+    "@angular/cdk": "^22.2.3",
+    "@angular/common": "^22.2.3",
+    "@angular/compiler": "^22.2.3",
+    "@angular/core": "^22.2.3",
+    "@angular/forms": "^22.2.3",
+    "@angular/platform-browser": "^22.2.3",
+    "@angular/router": "^22.2.3",
+    "@fssrepository/myscoutee-base": "1.6.0-angular",
+    "@fssrepository/myscoutee-components": "1.6.0-snapshot",
+    "@wireapp/core-crypto": "10.5.4",
+    "dompurify": "3.4.17",
+    "firebase": "^13.1.0",
+    "qrcode": "1.5.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.4",
+    "@angular/cli": "^22.2.4",
+    "@angular/compiler-cli": "^22.2.3",
+    "@angular/material": "^22.2.3",
+    "@types/qrcode": "1.5.6",
+    "@vitest/coverage-v8": "4.1.12",
+    "esbuild": "0.28.2",
+    "jsdom": "^27.1.0",
+    "playwright": "^1.64.1",
+    "rollup": "^4.60.4",
+    "typescript": "~6.0.3",
+    "vitest": "4.1.12",
+    "vitest-sonar-reporter": "3.0.0"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "overrides": {
+    "@angular/build": {
+      "vite": "^8.3.5"
+    },
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.6"
+    }
+  }
+}

@@ -13,6 +13,7 @@ import (
 	chatapi "github.com/fssrepository/myscoutee-base/server/go/domain/chat/transport"
 	email "github.com/fssrepository/myscoutee-base/server/go/domain/email/controller"
 	localization "github.com/fssrepository/myscoutee-base/server/go/domain/localization/controller"
+	translations "github.com/fssrepository/myscoutee-base/server/go/domain/localization/transport"
 	indexes "github.com/fssrepository/myscoutee-base/server/go/domain/notifications/config"
 	notifications "github.com/fssrepository/myscoutee-base/server/go/domain/notifications/controller"
 	jobs "github.com/fssrepository/myscoutee-base/server/go/domain/notifications/service"
@@ -34,6 +35,9 @@ func (a *assembly) register(ctx context.Context, mux *http.ServeMux, db bootstra
 	}
 	labels, err := localization.RegisterWithCaches(ctx, mux, db)
 	if err != nil {
+		return err
+	}
+	if err := translations.Register(mux, db, labels); err != nil {
 		return err
 	}
 	auth, err := accounts.NewAuth(ctx, db, labels)

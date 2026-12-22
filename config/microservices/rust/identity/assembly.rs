@@ -14,7 +14,7 @@ pub const DEFAULT_APK: i32 = 0;
 
 pub async fn register(db: &Databases) -> Result<super::Assembly, Error> {
     let login = Arc::new(accounts::AccountLogin::start(db).await?);
-    let labels = localization::controller::caches(db).await?;
+    let labels = localization::transport::caches()?;
     let registries = notifications::service::scheduled_jobs(db, false);
     let integration = integration_settings::Config {
         product: None,
@@ -72,7 +72,7 @@ pub async fn register(db: &Databases) -> Result<super::Assembly, Error> {
         .merge(domain::showcase::controller::sample_card::routes(
             login.clone(),
         ))
-        .merge(domain::accounts::controller::auth::routes(login.clone()))
+        .merge(accounts::realtime::routes(login.clone()))
         .merge(accounts::profile::routes(login.clone()))
         .merge(accounts::lifecycle::routes(
             login.clone(),

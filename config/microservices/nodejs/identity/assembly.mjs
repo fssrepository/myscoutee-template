@@ -9,7 +9,7 @@ import { editor } from '../../../../base/domain/accounts/editor.mjs';
 import { emailSecrets } from '../../../../base/domain/platform/email-secrets.mjs';
 import { updates } from '../../../../base/domain/platform/updates.mjs';
 import { tls } from '../../../../base/domain/platform/tls.mjs';
-import { realtime } from '../accounts/realtime.mjs';
+import { realtime } from '../../../../base/domain/accounts/realtime.mjs';
 import { cards } from '../showcase/cards.mjs';
 import { warnings } from '../../../../base/domain/accounts/warning.mjs';
 import { purge } from '../../../../base/domain/accounts/purge.mjs';

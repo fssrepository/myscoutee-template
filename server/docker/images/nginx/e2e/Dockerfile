@@ -14,10 +14,11 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
     --mount=type=cache,id=myscoutee-e2e-npm,target=/root/.npm \
     npm ci --no-audit --no-fund
 
-COPY --from=frontend-source angular.json tsconfig*.json ./
-COPY --from=frontend-source src/ ./src/
-COPY --from=frontend-source scripts/ ./scripts/
-RUN npm run build:e2e
+# The React example is already compiled in the Base npm package.
+RUN --mount=type=bind,from=frontend-source,target=/source \
+    if [ -f /source/angular.json ]; then \
+      cp -r /source/angular.json /source/tsconfig*.json /source/src /source/scripts . || exit 1; \
+    fi && npm run build:e2e
 
 FROM ${NGINX_BASE_IMAGE}
 COPY --from=nginx-config http/public-routes.map /etc/nginx/public-routes.map

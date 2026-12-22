@@ -5,16 +5,16 @@ profiles, chat, calls, notifications and reusable UI components.
 
 ## Building a 1.6.0 server
 
-Run `git submodule update --init --recursive` to populate `server/app`
-and the frontend. The server submodule pins `myscoutee-template-server`.
+All seven server implementations live in [server/app](server/app) and are
+versioned with the template, including the [frontend](#source-checkout).
 Keep private runtime files in `server/secrets`.
 
 Set `SERVER_LANGUAGE` in `server/.env` or the shell before building.
 
 | Value | Template server |
 | --- | --- |
-| `java` (default) | Java 25 with Spring Boot |
-| `go` | Go with net/http |
+| `go` (default) | Go with net/http |
+| `java` | Java 25 with Spring Boot |
 | `rust` | Rust with Axum |
 | `python` | Python 3.13 with Starlette and Uvicorn |
 | `nodejs` | Node.js 24 with Fastify |
@@ -29,11 +29,10 @@ directory to Docker as a build context.
 
 ```sh
 export MYSCOUTEE_VERSION=1.6.0
-export SERVER_LANGUAGE=go
 docker compose -f server/docker-compose.e2e.yml build server
 ```
 
-This builds `myscoutee-template-server:1.6.0-go-e2e`. Each image includes only the
+The default build creates only `myscoutee-template-server:1.6.0-go-e2e`. Each image includes only the
 selected server runtime. To change languages, build or pull the selected image and
 recreate the `server` service. For local development, use
 `docker compose -f server/docker-compose-dev.yml up -d --build`.
@@ -82,7 +81,7 @@ It includes the client tools under `/usr/share/myscoutee-template/`.
 | Template guide | [Getting Started (PDF)](guides/publication/manuals/MyScoutee_Template_Getting_Started_EN.pdf) |
 | Guide sources | [HTML source](guides/publication/manuals/template-getting-started-en.html) · [Build instructions](guides/publication/manuals/README.md) |
 | Shared components | [MyScoutee Components Guide (PDF)](https://github.com/fssrepository/myscoutee-components/blob/master/guides/publication/manuals/MyScoutee_Components_Guide_EN.pdf) |
-| Frontend | [Frontend repository](https://github.com/fssrepository/myscoutee-template-frontend) · [Live demo](https://fssrepository.github.io/myscoutee-template-frontend/) |
+| Frontend | [Sample Card application](frontend) · [Live demo](https://fssrepository.github.io/myscoutee-template-frontend/) |
 | Native nginx | [Implementation and tests](https://github.com/fssrepository/myscoutee-nginx) · [Guide (PDF)](https://github.com/fssrepository/myscoutee-nginx/blob/master/output/pdf/MyScoutee_Nginx_Guide.pdf) |
 | Releases | [Release notes](guides/development/reference/release-1.5.0.md) · [Build and signing guide](guides/development/reference/release-building.md) |
 | Project | [GitHub Project](https://github.com/users/fssrepository/projects/6) · [Roadmap](https://github.com/fssrepository/myscoutee-roadmap) |
@@ -90,16 +89,19 @@ It includes the client tools under `/usr/share/myscoutee-template/`.
 
 ## Source checkout
 
-Initialize the recorded frontend commit with Git after cloning. Commit or preserve
-any existing frontend changes before updating its checkout:
+The template contains no Git submodules. Install the pinned Angular Base and
+components packages from GitHub Packages with npm.
 
 ```sh
-git submodule sync -- frontend
-git submodule update --init --recursive --checkout -- frontend
-npm --prefix frontend ci
+npm --prefix frontend/angular ci
 ```
 
-The frontend uses the released components npm dependency. E2E helpers are also
+[The entry point](frontend/angular/src/main.ts) supplies the deployment settings and
+registers [Sample Card](frontend/angular/src/app/showcase.ts). Remove its import and
+spread from the entry point to run the default application without the example.
+The feature owns its menu, data, persistence and HTTP and local adapters.
+
+E2E helpers are also
 versioned npm dependencies. nginx and MCP use released GHCR images, with no
 source submodules or C/C++/Go compilation in this application. Project-specific
 nginx files live in `config/nginx/`; MCP identity and API schemas stay in

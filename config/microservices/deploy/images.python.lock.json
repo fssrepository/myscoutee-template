@@ -3,31 +3,31 @@
   "images": {
     "identity": {
       "source": "myscoutee-template-service-identity:1.6.0-python",
-      "id": "sha256:a775c22160346e8fb24157a4a51b47b302f573b23a9c4c926ca0bad30bb790bc",
-      "contentFingerprint": "sha256:663566046b943a1876bb692d0444f3d5561ea34c9346b1ee7633ab946056f8af",
+      "id": "sha256:153829b4ca1d135cd8c997051fa6cabd6d18e44b76edd9a44841424ae8f69c29",
+      "contentFingerprint": "sha256:5f06bcf872fb455a8d437e7e54597dcaf4879bf439c4ba97a4b6dbd563ef5bce",
       "sourceDigests": [],
-      "reference": "docker.io/library/myscoutee-template-service-identity:1.6.0-python-a775c2216034"
+      "reference": "docker.io/library/myscoutee-template-service-identity:1.6.0-python-153829b4ca1d"
     },
     "communication": {
       "source": "myscoutee-template-service-communication:1.6.0-python",
-      "id": "sha256:1d98b74f726bd73b551d2b2e59ce3d8749818b22fb493e1c5164ae42d8421496",
-      "contentFingerprint": "sha256:bad9287d19edd880587d31ce5acb8e6851d6c23a3057fe862f175331a0a1a7c5",
+      "id": "sha256:0023719301e2550f73d04a1d78caada9d3d63ab11f23f4d94a6354da3898034d",
+      "contentFingerprint": "sha256:e97485de0d19f8ebfcdd1540b3f50fabbf386adb6973a9c85e84d2818ba7c00b",
       "sourceDigests": [],
-      "reference": "docker.io/library/myscoutee-template-service-communication:1.6.0-python-1d98b74f726b"
+      "reference": "docker.io/library/myscoutee-template-service-communication:1.6.0-python-0023719301e2"
     },
     "media": {
       "source": "myscoutee-template-service-media:1.6.0-python",
-      "id": "sha256:bdddfae047712915154e20ca07e1791bab3f53f7b264dff9e593967b1d266a24",
-      "contentFingerprint": "sha256:99b345d9a84d42b741672d32b644897e4f19831591dc589ffa5d78251572fb4c",
+      "id": "sha256:538f41f1d28547198f7516f95856568c7ec2e62dfbb5f38b15dfed28d1b99554",
+      "contentFingerprint": "sha256:265e46d07e4bd64ec8c1f8ec8c7fbc79095e579714bbb8fccf8d40a87e60bbfd",
       "sourceDigests": [],
-      "reference": "docker.io/library/myscoutee-template-service-media:1.6.0-python-bdddfae04771"
+      "reference": "docker.io/library/myscoutee-template-service-media:1.6.0-python-538f41f1d285"
     },
     "help": {
       "source": "myscoutee-template-service-help:1.6.0-python",
-      "id": "sha256:ad4fa823fb8e0b4d797860ca912b07b39541aa87b79ef58ea74642484c8b4192",
-      "contentFingerprint": "sha256:b3dab13e9b173ce56872707ac7ce2417c7b018ad0775e70f54fb89d148c4cae6",
+      "id": "sha256:fa4314c2d2ac5c4e1aa6882354ee306a0e1bc92f6cf30007d6f214d3bdb3bbc9",
+      "contentFingerprint": "sha256:506e1e7f3b66009910123a86b3db4a0ae84f76867bc1d926ef9d35a3a01c5fc4",
       "sourceDigests": [],
-      "reference": "docker.io/library/myscoutee-template-service-help:1.6.0-python-ad4fa823fb8e"
+      "reference": "docker.io/library/myscoutee-template-service-help:1.6.0-python-fa4314c2d2ac"
     },
     "frontend": {
       "source": "myscoutee-template-service-frontend:1.6.0-java",

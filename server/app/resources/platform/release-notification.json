@@ -1,0 +1,8 @@
+{
+  "type": "release-available",
+  "notification_tone": "info",
+  "notification_title_key": "notification.kind.release-available.title",
+  "notification_message_key": "notification.kind.release-available.message",
+  "roleTarget": "updates",
+  "url": "/operator?notificationTarget=updates"
+}

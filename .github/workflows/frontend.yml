@@ -1,0 +1,30 @@
+name: Web and Android
+on:
+  push:
+    branches: ['master']
+    tags: ['v[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+    inputs:
+      android:
+        description: Include the Android APK
+        type: boolean
+        default: true
+      version:
+        description: Build-only version
+        type: string
+        default: '1.6.0'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  frontend:
+    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@401786c09083828366c9aec7f9c77a592e8edebf
+    with:
+      android: ${{ github.event_name != 'workflow_dispatch' || inputs.android }}
+      version: ${{ inputs.version || '1.6.0' }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_PROPERTIES_BASE64: ${{ secrets.ANDROID_PROPERTIES_BASE64 }}
+      ANDROID_GOOGLE_SERVICES_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_BASE64 }}

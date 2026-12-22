@@ -2,8 +2,8 @@
   "project": "myscoutee-template",
   "type": "application",
   "depends_on": [
-    "myscoutee-template-frontend",
-    "myscoutee-template-server",
+    "myscoutee-components",
+    "myscoutee-base",
     "myscoutee-packaging",
     "myscoutee-nginx",
     "myscoutee-mcp",
@@ -11,7 +11,6 @@
     "myscoutee-e2e",
     "myscoutee-qa"
   ],
-  "frontend": "myscoutee-template-frontend",
   "deploy": [
     "kvm",
     "vmware",
@@ -25,6 +24,5 @@
     "MYSCOUTEE_COMPATIBLE_PACKAGE_VERSIONS": "1.5.0"
   },
   "release_notes": "guides/releases/v{version}.md",
-  "release_name": "MyScoutee Template",
-  "server": "myscoutee-template-server"
+  "release_name": "MyScoutee Template"
 }

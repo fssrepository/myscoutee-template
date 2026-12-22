@@ -88,20 +88,12 @@
     "order": 2
   },
   {
-    "_id": "landing.setup--permissions-save",
-    "id": "permissions-save",
-    "screenKey": "landing.setup",
-    "group": "fields",
-    "i18nKey": "guide.landing.setup.permissions-save",
-    "order": 3
-  },
-  {
     "_id": "landing.setup--install",
     "id": "install",
     "screenKey": "landing.setup",
     "group": "fields",
     "i18nKey": "guide.landing.setup.install",
-    "order": 4
+    "order": 3
   },
   {
     "_id": "profile.integrations--integration-base-url",

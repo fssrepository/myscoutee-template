@@ -140,7 +140,7 @@
         "e2e_db"
       ],
       "channelType": "contact",
-      "localDirectory": "frontend/src/app/shared/core/local/seed/data",
+      "localDirectory": "frontend/angular/src/app/shared/core/local/seed/data",
       "localCollections": {
         "users": "users",
         "chats": "chats",
@@ -154,11 +154,11 @@
         "queryKey": "key",
         "directory": "server/docker/conf/minio/media",
         "assetPrefix": "assets/",
-        "assetDirectory": "frontend/src"
+        "assetDirectory": "frontend/angular/src"
       }
     },
     "localBranding": {
-      "path": "frontend/src/app/shared/core/local/seed/data/deployment-configuration.json",
+      "path": "frontend/angular/src/app/shared/core/local/seed/data/deployment-configuration.json",
       "collection": "deploymentConfigurations",
       "field": "branding",
       "keys": [

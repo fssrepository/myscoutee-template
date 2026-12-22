@@ -23,7 +23,7 @@ async function storedPoint(){
 try{
  await assertUi({page,local,actorId,actorName:fixture?.names[0]??'Alex Morgan',memberReady:async()=>{
   await open();
-  const guideTitles=['Device-specific instructions','Location','Notifications on this device','Apply the selected permissions'];
+  const guideTitles=['Device-specific instructions','Location','Notifications on this device'];
   if(await page.isSelectorVisible('app-setup-popup [data-guide-item="install"]'))guideTitles.push('Install a home-screen shortcut');
   await assertGuideTour(page,guideTitles);
   if(process.env.E2E_SCREENSHOT_DIR){
@@ -38,12 +38,12 @@ try{
   await page.waitForSelectorHidden('.app-setup-help');assert(await page.isSelectorVisible('.app-setup-content'));
   await page.setGeolocationPermission('granted');
   await page.clickVisible('app-setup-popup [data-guide-item="location"]');
-  await page.clickVisible('app-setup-popup [data-guide-item="allow"]');
+  assert.equal(await page.isSelectorVisible('app-setup-popup [data-guide-item="allow"]'),false,'The switch saves directly');
   await page.waitFor('location saved',async()=>JSON.stringify(await storedPoint())===JSON.stringify(point),30000);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'true');
   await page.clickVisible('app-setup-popup .ui-popup__close');await page.navigate('/home');await page.waitForText(fixture?.names[0]??'Alex Morgan');
   assert.deepEqual(await storedPoint(),point);
-  await open();await page.clickVisible('app-setup-popup [data-guide-item="location"]');await page.clickVisible('app-setup-popup [data-guide-item="allow"]');
+  await open();await page.clickVisible('app-setup-popup [data-guide-item="location"]');
   await page.waitFor('location tracking disabled',()=>page.evaluate(key=>localStorage.getItem(key)==='false',key));
   await page.clickVisible('app-setup-popup .ui-popup__close');
   await page.setGeolocation({latitude:52.8,longitude:13.8});

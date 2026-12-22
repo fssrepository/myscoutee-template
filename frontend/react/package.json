@@ -1,0 +1,20 @@
+{
+  "name": "myscoutee-template-react",
+  "productName": "Templates",
+  "version": "1.5.2",
+  "private": true,
+  "scripts": {
+    "build:prod": "myscoutee-react prod",
+    "build:dev": "myscoutee-react dev",
+    "build:e2e": "myscoutee-react e2e",
+    "build:github": "myscoutee-react docs",
+    "test": "node node_modules/@fssrepository/myscoutee-base/bin/build.test.mjs"
+  },
+  "dependencies": {
+    "@fssrepository/myscoutee-base": "1.6.0-react"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "pngjs": "5.0.0"
+  }
+}

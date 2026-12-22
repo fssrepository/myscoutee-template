@@ -1,0 +1,34 @@
+{
+  "invalid": [
+    -32602,
+    "Invalid event subscription"
+  ],
+  "denied": [
+    -32012,
+    "Event access denied"
+  ],
+  "queue": [
+    -32013,
+    "Event delivery queue is full"
+  ],
+  "limit": [
+    -32013,
+    "Event subscription limit reached"
+  ],
+  "conflict": [
+    -32000,
+    "Subscription changed concurrently; retry"
+  ],
+  "callback": [
+    -32015,
+    "Callback verification failed"
+  ],
+  "timeout": [
+    -32015,
+    "Callback verification timed out"
+  ],
+  "throttle": [
+    -32013,
+    "Callback verification is throttled; retry later"
+  ]
+}

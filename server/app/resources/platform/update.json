@@ -1,0 +1,60 @@
+{
+  "package": "myscoutee-template",
+  "manifestFields": [
+    "manifest_version",
+    "release_version",
+    "channel",
+    "published_at",
+    "minimum_compatible_version",
+    "maximum_compatible_version",
+    "artifact_url",
+    "artifact_size_bytes",
+    "artifact_sha256",
+    "package_signing_key_id",
+    "package_signature",
+    "release_notes_url",
+    "backup_required",
+    "expected_downtime_seconds",
+    "status",
+    "supersedes_version",
+    "superseded_by_version",
+    "revocation_reason"
+  ],
+  "packageFields": [
+    "release_version",
+    "channel",
+    "artifact_size_bytes",
+    "artifact_sha256"
+  ],
+  "statusFields": [
+    "schemaVersion",
+    "jobId",
+    "phase",
+    "percent",
+    "message",
+    "updatedAt",
+    "requestedAt",
+    "requestedBy",
+    "manifestHash",
+    "currentVersion",
+    "targetVersion",
+    "channel",
+    "artifactSha256",
+    "backupPath",
+    "monitorToken"
+  ],
+  "terminal": [
+    "COMPLETED",
+    "FAILED",
+    "REJECTED",
+    "RECOVERY_REQUIRED"
+  ],
+  "messages": {
+    "CHECKING": "Checking the signed update manifest.",
+    "DOWNLOADING": "Downloading the registry-signed Debian package.",
+    "STAGING": "Publishing the verified package to the local update helper.",
+    "AWAITING_HOST": "Waiting for the local privileged update helper.",
+    "REJECTED": "The local update helper rejected the staged request.",
+    "FAILED": "The verified update could not be staged."
+  }
+}

@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 compose=(docker compose --parallel 1 -f server/docker-compose.e2e.yml "$@")
-if [[ ${SERVER_LANGUAGE:-java} == java && ${MYSCOUTEE_BASE_REPOSITORY:-} == file:///* ]]; then
+if [[ ${MYSCOUTEE_BASE_REPOSITORY:-} == file:///* ]] &&
+    [[ "$("${compose[@]}" config --environment | sed -n 's/^SERVER_LANGUAGE=//p')" == java ]]; then
     export E2E_MAVEN_DIRECTORY="${MYSCOUTEE_BASE_REPOSITORY#file://}"
     test -d "$E2E_MAVEN_DIRECTORY/com/raxim/myscoutee/base" || {
         echo 'Stage the Java Base modules with ./gradlew publishRelease first.' >&2

@@ -611,7 +611,7 @@
         "icon": "help_outline",
         "title": "Location",
         "blurb": "",
-        "contentHtml": "<p>Save your current location or turn off automatic updates. The browser requests permission only when you apply the selected setting.</p>"
+        "contentHtml": "<p>Turn location on to save your current position, or off to stop automatic updates. The switch saves your choice immediately.</p>"
       },
       {
         "id": "guide-notifications",
@@ -619,15 +619,7 @@
         "icon": "help_outline",
         "title": "Notifications on this device",
         "blurb": "",
-        "contentHtml": "<p>Enable notifications to receive updates outside the open app. Availability depends on this device, browser and deployment; a disabled control cannot request permission.</p>"
-      },
-      {
-        "id": "guide-permissions-save",
-        "guideStepId": "permissions-save",
-        "icon": "help_outline",
-        "title": "Apply the selected permissions",
-        "blurb": "",
-        "contentHtml": "<p>Apply sends the selected permission requests to the browser. A blocked permission must be changed in site settings; pressing again cannot override a browser denial.</p>"
+        "contentHtml": "<p>Turn notifications on or off for this device. The switch saves your choice independently of location. If your browser blocks alerts, change its site permissions.</p>"
       },
       {
         "id": "guide-install",
@@ -672,7 +664,7 @@
         "icon": "help_outline",
         "title": "Helyadat",
         "blurb": "",
-        "contentHtml": "<p>Mentsd el a jelenlegi helyedet, vagy kapcsold ki az automatikus frissítést. A böngésző csak a kiválasztott beállítás alkalmazásakor kér engedélyt.</p>"
+        "contentHtml": "<p>A kapcsoló bekapcsolásával elmentheted a jelenlegi helyedet, kikapcsolásával leállíthatod az automatikus frissítést. A módosítás azonnal érvénybe lép.</p>"
       },
       {
         "id": "guide-notifications",
@@ -680,15 +672,7 @@
         "icon": "help_outline",
         "title": "Értesítések ezen az eszközön",
         "blurb": "",
-        "contentHtml": "<p>Engedélyezve a megnyitott appon kívül is értesülhetsz a változásokról. Az elérhetőség az eszköztől, böngészőtől és telepítéstől függ; tiltott vezérlővel nem kérhető engedély.</p>"
-      },
-      {
-        "id": "guide-permissions-save",
-        "guideStepId": "permissions-save",
-        "icon": "help_outline",
-        "title": "Kijelölt engedélyek alkalmazása",
-        "blurb": "",
-        "contentHtml": "<p>Az alkalmazás elküldi a kijelölt engedélykéréseket a böngészőnek. A blokkolt engedélyt a webhely beállításaiban módosítsd; az ismételt kattintás nem írja felül a tiltást.</p>"
+        "contentHtml": "<p>Az értesítéseket a helyadatoktól függetlenül kapcsolhatod be és ki ezen az eszközön. A kapcsoló azonnal ment. Ha a böngésző tiltja az értesítéseket, módosítsd a webhely engedélyeit.</p>"
       },
       {
         "id": "guide-install",

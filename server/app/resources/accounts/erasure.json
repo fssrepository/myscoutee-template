@@ -1,0 +1,96 @@
+{
+  "remove": {
+    "userFriendships": [
+      "leftUserId",
+      "rightUserId"
+    ],
+    "integrationTokens": [
+      "ownerUserId"
+    ],
+    "mcpAuthorizations": [
+      "ownerUserId"
+    ],
+    "mcpEventSubscriptions": [
+      "ownerUserId"
+    ],
+    "integrationWebhookDeliveries": [
+      "ownerUserId"
+    ],
+    "privacyConsents": [
+      "userId"
+    ],
+    "accountDeletionWarnings": [
+      "userId"
+    ],
+    "userSessionActions": [
+      "userId",
+      "createdUser",
+      "updatedUser"
+    ],
+    "notificationOutbox": [
+      "recipientUserIds",
+      "createdUser",
+      "updatedUser"
+    ],
+    "userNotifications": [
+      "recipientUserId"
+    ]
+  },
+  "anonymize": {
+    "helpCenterAudit": [
+      "actorUserId"
+    ],
+    "helpCenterRevisions": [
+      "createdUser",
+      "updatedUser"
+    ],
+    "notificationRuleConfigs": [
+      "createdUser",
+      "updatedUser"
+    ],
+    "userNotifications": [
+      "createdUser",
+      "updatedUser"
+    ],
+    "chats": [
+      "ownerUserId"
+    ]
+  },
+  "senderFields": [
+    "senderUserId",
+    "payload.senderUserId",
+    "payload.actorUserId"
+  ],
+  "redactedNotification": {
+    "senderUserId": "deleted-user",
+    "title": "Notification from a deleted user",
+    "message": "This notification was sent by a deleted user.",
+    "payload": {}
+  },
+  "deletedMessage": {
+    "sender": "Deleted user",
+    "senderAvatar.initials": "DU",
+    "senderAvatar.gender": "deleted",
+    "text": "",
+    "attachments": [],
+    "readBy": [],
+    "reactions": [],
+    "messageReadByUserIds": [],
+    "messageReactionUserIds": [],
+    "pollVoterUserIds": [],
+    "editedAtIso": "",
+    "pinnedAtIso": "",
+    "pinnedByUserId": "",
+    "deletedByName": "Deleted user"
+  },
+  "deletedQuote": {
+    "replyTo.sender": "Deleted user",
+    "replyTo.text": "Message unavailable"
+  },
+  "variants": [
+    "original",
+    "small.webp",
+    "medium.webp",
+    "large.webp"
+  ]
+}

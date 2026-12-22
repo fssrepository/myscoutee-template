@@ -139,15 +139,15 @@ services:
     extends:
       file: docker-compose.replicaset.yml
       service: server
-    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-java}-dev}
+    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-go}-dev}
     pull_policy: build
     build:
       context: .
-      dockerfile: docker/images/server/${SERVER_LANGUAGE:-java}/dev/Dockerfile
+      dockerfile: docker/images/server/${SERVER_LANGUAGE:-go}/dev/Dockerfile
       additional_contexts:
-        server-base: ../../myscoutee-base/server/${SERVER_LANGUAGE:-java}
+        server-base: ../../myscoutee-base/server/${SERVER_LANGUAGE:-go}
       args:
-        SERVER_LANGUAGE: ${SERVER_LANGUAGE:-java}
+        SERVER_LANGUAGE: ${SERVER_LANGUAGE:-go}
         TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
     container_name: myscoutee-template-dev-server
     hostname: myscoutee
@@ -236,6 +236,7 @@ services:
       exec bash /scripts/frontend_auto_watch.sh"
     environment:
       MYSCOUTEE_VERSION: ${MYSCOUTEE_VERSION:-1.6.0}
+      FRONTEND_FRAMEWORK: ${FRONTEND_FRAMEWORK:-angular}
       FRONTEND_ROOT: /workspace/frontend
       FRONTEND_SOURCE_DIR: /workspace/frontend/dev
       FRONTEND_BUILD_CONFIGURATION: dev
@@ -248,7 +249,7 @@ services:
       SYNC_DEBOUNCE_SECONDS: '2'
       TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
     volumes:
-    - ../frontend:/workspace/frontend
+    - ../frontend/${FRONTEND_FRAMEWORK:-angular}:/workspace/frontend
     - ./docker/conf/nginx/app/myscoutee:/workspace/nginx-html
     - ./docker/scripts/sync_frontend_assets.sh:/scripts/sync_frontend_assets.sh:ro
     - ./docker/scripts/frontend_auto_watch.sh:/scripts/frontend_auto_watch.sh:ro
@@ -298,7 +299,7 @@ services:
       frontend-sync:
         condition: service_started
   runtime-directories:
-    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-java}-dev}
+    image: ${MYSCOUTEE_DEV_IMAGE:-myscoutee-template-server:${MYSCOUTEE_VERSION:-1.6.0}-${SERVER_LANGUAGE:-go}-dev}
     user: 0:0
     network_mode: none
     restart: 'no'

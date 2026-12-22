@@ -11475,7 +11475,7 @@
     "_id": "i18n-message-en-guide-landing-setup-location-description",
     "key": "guide.landing.setup.location.description",
     "lang": "en",
-    "value": "Save your current location or turn off automatic updates. The browser requests permission only when you apply the selected setting."
+    "value": "Turn location on to save your current position, or off to stop automatic updates. The switch saves your choice immediately."
   },
   {
     "_id": "i18n-message-en-guide-landing-setup-location-label",
@@ -11487,25 +11487,13 @@
     "_id": "i18n-message-en-guide-landing-setup-notifications-description",
     "key": "guide.landing.setup.notifications.description",
     "lang": "en",
-    "value": "Enable notifications to receive updates outside the open app. Availability depends on this device, browser and deployment; a disabled control cannot request permission."
+    "value": "Turn notifications on or off for this device. The switch saves your choice independently of location. If your browser blocks alerts, change its site permissions."
   },
   {
     "_id": "i18n-message-en-guide-landing-setup-notifications-label",
     "key": "guide.landing.setup.notifications.label",
     "lang": "en",
     "value": "Notifications on this device"
-  },
-  {
-    "_id": "i18n-message-en-guide-landing-setup-permissions-save-description",
-    "key": "guide.landing.setup.permissions-save.description",
-    "lang": "en",
-    "value": "Apply sends the selected permission requests to the browser. A blocked permission must be changed in site settings; pressing again cannot override a browser denial."
-  },
-  {
-    "_id": "i18n-message-en-guide-landing-setup-permissions-save-label",
-    "key": "guide.landing.setup.permissions-save.label",
-    "lang": "en",
-    "value": "Apply the selected permissions"
   },
   {
     "_id": "i18n-message-en-profile-setup",
@@ -11697,7 +11685,7 @@
     "_id": "i18n-message-hu-guide-landing-setup-location-description",
     "key": "guide.landing.setup.location.description",
     "lang": "hu",
-    "value": "Mentsd el a jelenlegi helyedet, vagy kapcsold ki az automatikus frissítést. A böngésző csak a kiválasztott beállítás alkalmazásakor kér engedélyt."
+    "value": "A kapcsoló bekapcsolásával elmentheted a jelenlegi helyedet, kikapcsolásával leállíthatod az automatikus frissítést. A módosítás azonnal érvénybe lép."
   },
   {
     "_id": "i18n-message-hu-guide-landing-setup-location-label",
@@ -11709,25 +11697,13 @@
     "_id": "i18n-message-hu-guide-landing-setup-notifications-description",
     "key": "guide.landing.setup.notifications.description",
     "lang": "hu",
-    "value": "Engedélyezve a megnyitott appon kívül is értesülhetsz a változásokról. Az elérhetőség az eszköztől, böngészőtől és telepítéstől függ; tiltott vezérlővel nem kérhető engedély."
+    "value": "Az értesítéseket a helyadatoktól függetlenül kapcsolhatod be és ki ezen az eszközön. A kapcsoló azonnal ment. Ha a böngésző tiltja az értesítéseket, módosítsd a webhely engedélyeit."
   },
   {
     "_id": "i18n-message-hu-guide-landing-setup-notifications-label",
     "key": "guide.landing.setup.notifications.label",
     "lang": "hu",
     "value": "Értesítések ezen az eszközön"
-  },
-  {
-    "_id": "i18n-message-hu-guide-landing-setup-permissions-save-description",
-    "key": "guide.landing.setup.permissions-save.description",
-    "lang": "hu",
-    "value": "Az alkalmazás elküldi a kijelölt engedélykéréseket a böngészőnek. A blokkolt engedélyt a webhely beállításaiban módosítsd; az ismételt kattintás nem írja felül a tiltást."
-  },
-  {
-    "_id": "i18n-message-hu-guide-landing-setup-permissions-save-label",
-    "key": "guide.landing.setup.permissions-save.label",
-    "lang": "hu",
-    "value": "Kijelölt engedélyek alkalmazása"
   },
   {
     "_id": "i18n-message-hu-profile-setup",
@@ -19926,6 +19902,12 @@
     "value": "Preparing admin users"
   },
   {
+    "_id": "i18n-message-en-demo-seed-preparing",
+    "key": "demo.seed.preparing",
+    "lang": "en",
+    "value": "Preparing data"
+  },
+  {
     "_id": "i18n-message-en-demo-seed-chats-loading",
     "key": "demo.seed.chats.loading",
     "lang": "en",
@@ -20866,6 +20848,12 @@
     "key": "demo.seed.admin.users.preparing",
     "lang": "hu",
     "value": "Adminisztrátorok előkészítése"
+  },
+  {
+    "_id": "i18n-message-hu-demo-seed-preparing",
+    "key": "demo.seed.preparing",
+    "lang": "hu",
+    "value": "Adatok előkészítése"
   },
   {
     "_id": "i18n-message-hu-demo-seed-chats-loading",

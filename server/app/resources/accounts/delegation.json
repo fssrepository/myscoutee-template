@@ -1,0 +1,20 @@
+{
+  "issuer": "myscoutee:accounts:delegation:v1",
+  "headers": [
+    "authorization", "x-authorization-firebase", "x-authorization-link",
+    "x-demo-user-id", "x-app-session-kind", "x-app-session-id", "cookie",
+    "user-agent", "origin", "x-forwarded-for", "x-forwarded-proto", "x-forwarded-host"
+  ],
+  "services": {
+    "help": ["/help", "/privacy", "/terms", "/explanation"],
+    "communication": ["/activities/chats", "/notifications", "/i18n", "/operator/email-configuration", "/public/email/unsubscribe", "/api/public/email/unsubscribe"],
+    "media": ["/media"]
+  },
+  "profileFields": {
+    "chats": {"_id": 0, "name": 1, "initials": 1, "gender": 1, "images": 1, "status": 1, "profileStatus": 1, "hostTier": 1, "statusText": 1, "activities.chat": 1, "activities.chats": 1},
+    "devices": {"_id": 0, "devices": 1},
+    "notifications": {"_id": 0, "notificationPreferences": 1}
+  },
+  "publicReads": ["/help/active", "/privacy/active", "/terms/active", "/explanation/active", "/media/public", "/i18n/bundle"],
+  "publicActions": ["/public/email/unsubscribe", "/public/email/unsubscribe/status", "/api/public/email/unsubscribe", "/api/public/email/unsubscribe/status"]
+}
