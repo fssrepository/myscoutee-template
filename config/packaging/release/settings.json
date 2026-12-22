@@ -2,5 +2,44 @@
   "schemaVersion": 1,
   "build": {
     "nginxNativeImage": "ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990"
+  },
+  "partialData": {
+    "requiredMigration": "1.6.0/migrate.js",
+    "catalogCollections": [
+      "deploymentConfigurations",
+      "helpCenterRevisions",
+      "helpCenterGuideFields"
+    ],
+    "demoCollections": [],
+    "databases": [
+      {
+        "name": "production_db",
+        "source": "myscoutee_db"
+      },
+      {
+        "name": "demo_db",
+        "source": "demo_db"
+      }
+    ],
+    "scripts": [
+      "migrate-production-data.sh",
+      "run-data-migrations.js",
+      "sync-release-system-seeds.js",
+      "sync-i18n-seeds.sh",
+      "release-project.sh",
+      "release-system-seeds.json",
+      "migration-settings.json"
+    ],
+    "installedScripts": [
+      "migrate-production-data.sh",
+      "run-data-migrations.js",
+      "sync-release-system-seeds.js",
+      "sync-i18n-seeds.sh",
+      "migration-settings.json"
+    ],
+    "apiService": "server",
+    "startupScript": "sync-i18n-seeds.sh",
+    "startupArguments": "--prepare-only",
+    "mongoContainer": "mongodb"
   }
 }

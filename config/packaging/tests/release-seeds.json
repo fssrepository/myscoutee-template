@@ -140,25 +140,25 @@
         "e2e_db"
       ],
       "channelType": "contact",
-      "localDirectory": "frontend/angular/src/app/shared/core/local/seed/data",
+      "localDirectory": "frontend/angular",
       "localCollections": {
-        "users": "users",
-        "chats": "chats",
-        "chatMessages": "chatMessages",
-        "contactChatAccess": "contactChatAccess",
-        "userNotifications": "notifications",
-        "sampleCards": "sample-cards"
+        "users": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/users",
+        "chats": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/chats",
+        "chatMessages": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/chatMessages",
+        "contactChatAccess": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/contactChatAccess",
+        "userNotifications": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/notifications",
+        "sampleCards": "src/app/shared/core/local/seed/data/sample-cards"
       },
       "media": {
         "publicPrefix": "/media/public?",
         "queryKey": "key",
         "directory": "server/docker/conf/minio/media",
         "assetPrefix": "assets/",
-        "assetDirectory": "frontend/angular/src"
+        "assetDirectory": "frontend/angular/prod"
       }
     },
     "localBranding": {
-      "path": "frontend/angular/src/app/shared/core/local/seed/data/deployment-configuration.json",
+      "path": "frontend/angular/node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/deployment-configuration.json",
       "collection": "deploymentConfigurations",
       "field": "branding",
       "keys": [

@@ -1,6 +1,6 @@
 {
   "name": "myscoutee-template",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "scripts": {
     "ng": "ng",
     "start": "npm run start:local",
@@ -56,7 +56,7 @@
     "@angular/platform-browser": "^22.2.3",
     "@angular/router": "^22.2.3",
     "@fssrepository/myscoutee-base": "1.6.0-angular",
-    "@fssrepository/myscoutee-components": "1.6.0-snapshot",
+    "@fssrepository/myscoutee-components": "1.6.0",
     "@wireapp/core-crypto": "10.5.4",
     "dompurify": "3.4.17",
     "firebase": "^13.1.0",

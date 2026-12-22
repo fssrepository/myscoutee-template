@@ -1,7 +1,7 @@
 {
   "name": "myscoutee-template-react",
   "productName": "Templates",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
     "build:prod": "myscoutee-react prod",
