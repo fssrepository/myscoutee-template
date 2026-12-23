@@ -7,6 +7,13 @@ on:
         description: Tagged product version without the v prefix
         required: true
         type: string
+      services:
+        description: Services to update
+        type: choice
+        default: server,nginx
+        options:
+          - server,nginx
+          - server
 
 permissions:
   contents: read
@@ -14,8 +21,9 @@ permissions:
 
 jobs:
   publish:
-    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@ec21ffb720af51bf124bdaa0397585f2cf30cfc6
+    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@0044b87b9728c98203f2b2295d675c794d21df24
     with:
       version: ${{ inputs.version }}
+      services: ${{ inputs.services }}
     secrets:
       GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}

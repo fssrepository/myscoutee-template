@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.14
 
-ARG MINIO_BASE_IMAGE=minio/minio:RELEASE.2025-09-07T16-13-09Z
+ARG MINIO_BASE_IMAGE=ghcr.io/fssrepository/myscoutee-minio-base:RELEASE.2025-09-07T16-13-09Z@sha256:52dfd5c0bbd38d3219f2058c7af216d9f9a27a994b7b5baad09bbd38866015ff
 
 FROM ${MINIO_BASE_IMAGE}
 

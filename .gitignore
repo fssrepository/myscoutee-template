@@ -37,3 +37,5 @@ config/microservices/**/*.local.env
 
 # Local credentials, private evidence and runtime state; never publish.
 /.local/
+/.msc[0-9]*-deploy-*/
+/.msc[0-9]*-vm-*/

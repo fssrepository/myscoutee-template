@@ -106,10 +106,11 @@ self.addEventListener('fetch', event => {
   }
 
   if (isImageRequest(request)) {
-    if (url.origin !== self.location.origin || !(url.pathname.startsWith('/assets/') || isPublicMediaUrl(url))) {
-      return;
-    }
-    event.respondWith(cacheFirst(request, MEDIA_CACHE));
+    if (url.origin !== self.location.origin) return;
+    const publicMedia = isPublicMediaUrl(url);
+    if (!publicMedia && !url.pathname.startsWith('/assets/')) return;
+    const articleCover = publicMedia && url.searchParams.get('key').startsWith('images/system/idea-posts/');
+    event.respondWith(cacheFirst(request, MEDIA_CACHE, articleCover));
     return;
   }
 
@@ -293,21 +294,25 @@ async function fetchAndCache(request, cache) {
   return response;
 }
 
-async function cacheFirst(request, cacheName) {
+async function cacheFirst(request, cacheName, articleCover) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request)
     || await caches.match(request, { cacheName: APP_CACHE });
-  if (cached) {
+  const refresh = articleCover && ['reload', 'no-cache', 'no-store'].includes(request.cache);
+  if (cached && !refresh) {
     return cached;
   }
   try {
-    const response = await fetch(request);
+    // Cover migrations can reuse a URL that the HTTP cache keeps for a year.
+    // Populate each build's media cache from the server on first use.
+    const reload = articleCover && request.cache !== 'no-store';
+    const response = await fetch(request, reload ? { cache: 'reload' } : undefined);
     if (response && (response.ok || response.type === 'opaque')) {
       await cache.put(request, response.clone()).catch(() => undefined);
     }
     return response;
   } catch {
-    return unavailableResponse(request);
+    return cached || unavailableResponse(request);
   }
 }
 

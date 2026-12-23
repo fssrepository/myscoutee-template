@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       android:
-        description: Include the Android APK
+        description: Include the Android APK and AAB
         type: boolean
         default: true
       version:
         description: Build-only version
         type: string
-        default: '1.6.0'
+        default: '1.6.1'
 
 permissions:
   contents: write
@@ -20,10 +20,10 @@ permissions:
 
 jobs:
   frontend:
-    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@5a6d6e945f2b89aff82995af6f819d31286bdfe2
+    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@0044b87b9728c98203f2b2295d675c794d21df24
     with:
       android: ${{ github.event_name != 'workflow_dispatch' || inputs.android }}
-      version: ${{ inputs.version || '1.6.0' }}
+      version: ${{ inputs.version || '1.6.1' }}
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_PROPERTIES_BASE64: ${{ secrets.ANDROID_PROPERTIES_BASE64 }}

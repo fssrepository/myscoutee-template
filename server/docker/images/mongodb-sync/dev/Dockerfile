@@ -8,6 +8,7 @@ RUN apt-get update && \
     echo "${TZ}" > /etc/timezone && \
     rm -rf /var/lib/apt/lists/*
 
-COPY docker/images/mongodb-sync/dev/mongodb-seed-sync.sh /usr/local/bin/mongodb-seed-sync
-
-RUN chmod 0755 /usr/local/bin/mongodb-seed-sync
+ENV MYSCOUTEE_MIGRATION_DIRECTORY=/migrations
+COPY --from=migrations / /migrations/
+COPY --from=packaging --chmod=0644 /run-data-migrations.js /migrations/
+COPY --chmod=0755 docker/images/mongodb-sync/dev/mongodb-seed-sync.sh /usr/local/bin/mongodb-seed-sync

@@ -189,16 +189,15 @@ reconcile_changed_files() {
   return "${failures}"
 }
 
+mongo_shell() {
+  mongosh --quiet --norc \
+    --host "${mongo_host}" --port "${mongo_port}" \
+    --username "${mongo_username}" --password "${mongo_password}" \
+    --authenticationDatabase "${auth_database}" "${target_database}" "$@"
+}
+
 wait_for_mongo() {
-  until mongosh \
-      --host "${mongo_host}" \
-      --port "${mongo_port}" \
-      --username "${mongo_username}" \
-      --password "${mongo_password}" \
-      --authenticationDatabase "${auth_database}" \
-      --quiet \
-      "${target_database}" \
-      --eval 'db.runCommand({ ping: 1 }).ok' >/dev/null 2>&1; do
+  until mongo_shell --eval 'db.runCommand({ ping: 1 }).ok' >/dev/null 2>&1; do
     log "Waiting for MongoDB ${mongo_host}:${mongo_port}/${target_database}"
     sleep 2
   done
@@ -243,6 +242,11 @@ until reconcile_changed_files; do
   log "Initial seed reconciliation failed; backend readiness remains blocked."
   sleep 2
 done
+# The seed importer preserves existing operator settings. Upgrade retained
+# databases once at startup, before the backend can read their configuration.
+log "Checking release migrations for ${target_database}."
+mongo_shell --file "${MYSCOUTEE_MIGRATION_DIRECTORY:?}/run-data-migrations.js" \
+  || fail "Release migration failed for ${target_database}. Backend readiness blocked."
 : > "${ready_file}"
 log "Initial seed import completed for ${target_database}."
 

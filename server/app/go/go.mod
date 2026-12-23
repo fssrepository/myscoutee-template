@@ -3,7 +3,7 @@ module github.com/fssrepository/myscoutee-template/server/app/go
 go 1.26.0
 
 require (
-	github.com/fssrepository/myscoutee-base/server/go v1.6.0-go
+	github.com/fssrepository/myscoutee-base/server/go v1.6.1-go
 	go.mongodb.org/mongo-driver/v2 v2.11.0
 )
 

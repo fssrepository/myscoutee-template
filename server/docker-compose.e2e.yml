@@ -78,7 +78,7 @@ services:
       context: .
       dockerfile: docker/images/minio/Dockerfile
       args:
-        MINIO_BASE_IMAGE: ${MINIO_BASE_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z}
+        MINIO_BASE_IMAGE: ${MINIO_BASE_IMAGE:-ghcr.io/fssrepository/myscoutee-minio-base:RELEASE.2025-09-07T16-13-09Z@sha256:52dfd5c0bbd38d3219f2058c7af216d9f9a27a994b7b5baad09bbd38866015ff}
     container_name: myscoutee-template-e2e-minio
     hostname: minio
     command:

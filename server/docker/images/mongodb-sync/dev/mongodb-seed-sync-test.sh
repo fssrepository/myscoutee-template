@@ -35,7 +35,13 @@ printf '[{"version":"v1"}]\n' > "${TEST_ROOT}/seed/demo_db/"$'newline\nseed.json
 
 cat > "${TEST_ROOT}/bin/mongosh" <<'EOF'
 #!/usr/bin/env bash
-exit 0
+set -euo pipefail
+if [[ " $* " == *" --eval "* ]]; then exit 0; fi
+[[ "${*: -3}" == "demo_db --file ${MYSCOUTEE_MIGRATION_DIRECTORY}/run-data-migrations.js" ]]
+[[ ! -e "${MONGODB_SEED_SYNC_READY_FILE}" ]]
+grep -Fxq initial "${TEST_IMPORT_LOG}"
+printf 'migration\n' >> "${TEST_IMPORT_LOG}"
+[[ "${TEST_FAIL_MIGRATION:-false}" != true ]]
 EOF
 
 cat > "${TEST_ROOT}/fake-import.sh" <<'EOF'
@@ -80,6 +86,8 @@ EOF
 chmod 0755 "${TEST_ROOT}/bin/"* "${TEST_ROOT}/fake-import.sh"
 export PATH="${TEST_ROOT}/bin:${PATH}"
 export TEST_ROOT
+export MYSCOUTEE_MIGRATION_DIRECTORY="${TEST_ROOT}/migrations"
+export MONGO_APP_DATABASE=demo_db
 export TEST_IMPORT_LOG="${TEST_ROOT}/imports.log"
 export MONGODB_SEED_SYNC_READY_FILE="${TEST_ROOT}/ready"
 # A retained marker must not release the backend during a new startup import.
@@ -118,6 +126,7 @@ printf '[{"version":"v3"}]\n' > "${TEST_ROOT}/seed/demo_db/chats.json"
 wait "${WATCHER_PID}"
 WATCHER_PID=""
 
+[[ "$(grep -c '^migration$' "${TEST_IMPORT_LOG}")" -eq 1 ]]
 grep -Fxq 'finish:v2' "${TEST_IMPORT_LOG}"
 grep -Fxq 'finish:v3' "${TEST_IMPORT_LOG}"
 grep -Fq 'Seed changed during import; importing the newer version next' "${TEST_ROOT}/watcher.log"
@@ -168,7 +177,7 @@ initial_stats="$(wc -l < "${TEST_ROOT}/stats.log")"
 finish_watcher
 [[ "$(wc -l < "${TEST_ROOT}/hashes.log")" -eq "${initial_hashes}" ]]
 [[ "$(wc -l < "${TEST_ROOT}/stats.log")" -eq $((initial_stats + 3)) ]]
-[[ "$(cat "${TEST_IMPORT_LOG}")" == initial ]]
+[[ "$(cat "${TEST_IMPORT_LOG}")" == $'initial\nmigration' ]]
 
 export TEST_IMPORT_DELAY=0
 # Same size and restored mtime still differ by ctime; rename saves work too.
@@ -206,5 +215,18 @@ printf '[{"version":"v1"}]\n' > "${TEST_ROOT}/seed/demo_db/chats.json"
 start_watcher 1
 finish_watcher
 grep -Fxq 'file:chats.json:v1' "${TEST_IMPORT_LOG}"
+
+# A failed migration must never release the API or enter the watch loop.
+unset TEST_INITIAL_CHANGE
+: > "${TEST_IMPORT_LOG}"
+if TEST_FAIL_MIGRATION=true MONGODB_SEED_ROOT="${TEST_ROOT}/seed" \
+  MONGO_IMPORT_SCRIPT="${TEST_ROOT}/fake-import.sh" \
+  MONGODB_SEED_SYNC_MAX_RECONCILE_PASSES=1 \
+  bash "${SCRIPT_DIR}/mongodb-seed-sync.sh" > "${TEST_ROOT}/watcher.log" 2>&1; then
+  exit 1
+fi
+grep -Fq 'Release migration failed' "${TEST_ROOT}/watcher.log"
+if grep -Fq 'Initial seed import completed' "${TEST_ROOT}/watcher.log"; then exit 1; fi
+[[ ! -e "${MONGODB_SEED_SYNC_READY_FILE}" ]]
 
 printf 'mongodb seed sync tests passed\n'

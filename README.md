@@ -34,7 +34,15 @@ docker compose -f server/docker-compose.e2e.yml build server
 
 The default build creates only `myscoutee-template-server:1.6.0-go-e2e`. Each image includes only the
 selected server runtime. To change languages, build or pull the selected image and
-recreate the `server` service. For local development, use
+recreate the `server` service.
+
+For local development, install the locked dependencies in `config/packaging`
+before the first dev build, or set `MYSCOUTEE_PACKAGING_SOURCE` to the absolute
+path of a matching `myscoutee-packaging` checkout. The `mongodb-sync` image
+uses its migration runner with this project's migrations. It upgrades retained
+demo databases after the initial seed import and before the API starts.
+
+Start the development stack with
 `docker compose -f server/docker-compose-dev.yml up -d --build`.
 Stop the active stack before starting another profile or running an independent
 frontend build.

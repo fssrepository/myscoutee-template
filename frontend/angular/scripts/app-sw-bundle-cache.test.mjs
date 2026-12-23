@@ -47,9 +47,9 @@ function runtime(entries = [], previousEntries = [], mediaEntries = []) {
     fetchOptions,
     media,
     goOffline() { offline = true; },
-    async load(path, destination) {
+    async load(path, destination, cache = 'default') {
       let result;
-      const request = new Request(`https://qa.example${path}`);
+      const request = new Request(`https://qa.example${path}`, { cache });
       Object.defineProperty(request, 'destination', { value: destination ?? (path.endsWith('.css') ? 'style' : /\.woff2?$/.test(path) ? 'font' : 'script') });
       if (destination === 'document') Object.defineProperty(request, 'mode', { value: 'navigate' });
       handlers.get('fetch')({
@@ -128,6 +128,36 @@ test('on-demand public images use their exact URL and remain available offline',
   assert.equal(await app.load(first, 'image'), 'NETWORK BUNDLE');
   assert.equal(await app.load(second, 'image'), 'NETWORK BUNDLE');
   assert.equal(app.fetched.length, 2);
+});
+
+for (const path of [
+  '/media/public?key=images/system/idea-posts/idea-social-first-dating/v1/medium.webp',
+  '/api/media/public?key=images%2Fsystem%2Fidea-posts%2Ffirst%2Fv1%2Flarge.webp'
+]) {
+  test(`a new build bypasses the old HTTP copy of ${path} only on the first load`, async () => {
+    const app = runtime();
+    assert.equal(await app.load(path, 'image'), 'NETWORK BUNDLE');
+    assert.equal(app.fetchOptions[0]?.cache, 'reload');
+    assert.equal(await app.load(path, 'image'), 'NETWORK BUNDLE');
+    assert.equal(app.fetched.length, 1);
+  });
+}
+
+test('a forced cover refresh replaces a stale worker entry and survives an offline reload', async () => {
+  const path = '/media/public?key=images/system/idea-posts/first/v1/medium.webp';
+  const app = runtime([], [], [[`https://qa.example${path}`, 'OLD PHOTO']]);
+  assert.equal(await app.load(path, 'image', 'reload'), 'NETWORK BUNDLE');
+  assert.equal(await app.load(path, 'image'), 'NETWORK BUNDLE');
+  assert.equal(app.fetched.length, 1);
+  app.goOffline();
+  assert.equal(await app.load(path, 'image', 'no-cache'), 'NETWORK BUNDLE');
+  assert.equal(app.fetched.length, 2);
+});
+
+test('unrelated public images keep the browser HTTP cache policy', async () => {
+  const app = runtime();
+  await app.load('/media/public?key=images/demo-profiles/first/medium.webp', 'image');
+  assert.equal(app.fetchOptions[0]?.cache ?? 'default', 'default');
 });
 
 test('offline navigation clears cached readiness and debug while leaving other data intact', async () => {
