@@ -1,4 +1,4 @@
-name: Publish API and web images
+name: Publish a full Debian release or a patch
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       services:
-        description: Services to update
+        description: Services to update for patches
         type: choice
         default: server,nginx
         options:
@@ -16,12 +16,12 @@ on:
           - server
 
 permissions:
-  contents: read
+  contents: write
   packages: read
 
 jobs:
   publish:
-    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@0044b87b9728c98203f2b2295d675c794d21df24
+    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@173d1adb3ee91cbcdf2aadab7967302611b4d359
     with:
       version: ${{ inputs.version }}
       services: ${{ inputs.services }}

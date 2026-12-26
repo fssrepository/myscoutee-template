@@ -17,4 +17,4 @@ variables:
   LAB_HEAVY_BUILD: "false"
   LAB_KUBE_CONTEXT: "myscoutee/ci:template-kvm"
   LAB_KUBE_NAMESPACE: "myscoutee-template"
-  MYSCOUTEE_COMPATIBLE_PACKAGE_VERSIONS: "1.5.0"
+  MYSCOUTEE_COMPATIBLE_PACKAGE_VERSIONS: "1.6.0"
