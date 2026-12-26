@@ -36,6 +36,15 @@ The default build creates only `myscoutee-template-server:1.6.0-go-e2e`. Each im
 selected server runtime. To change languages, build or pull the selected image and
 recreate the `server` service.
 
+The Rust release build uses Cargo and LLD by default. On Linux amd64 the
+native E2E Dockerfile accepts `--build-arg RUST_BUILDER=kache` to reuse
+compiled crates across builds on a persistent builder.
+A Template build with Cargo took 197.8 seconds with no compiled crates.
+Kache with LLD took 230.1 seconds with an empty store and 23.6 seconds
+with a populated store and a fresh Cargo target. For a Template-only edit,
+Kache reused Base and reduced Cargo time from 89 to 27.7 seconds. Both
+builders still clean the two local packages to handle backdated files.
+
 For local development, install the locked dependencies in `config/packaging`
 before the first dev build, or set `MYSCOUTEE_PACKAGING_SOURCE` to the absolute
 path of a matching `myscoutee-packaging` checkout. The `mongodb-sync` image
