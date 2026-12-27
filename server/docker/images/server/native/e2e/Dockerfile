@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1.7
 ARG SERVER_LANGUAGE
+ARG RUST_BUILDER=plain
 
 FROM golang:1.26.2-bookworm AS build-go
 WORKDIR /src/app/go
@@ -8,18 +9,34 @@ COPY app/go/ ./
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -mod=readonly -trimpath -o /server .
 
-FROM rust:1.100.1-bookworm AS build-rust
+FROM rust:1.100.1-bookworm AS rust-plain
 RUN apt-get update && apt-get install -y --no-install-recommends cmake && rm -rf /var/lib/apt/lists/*
+
+# Opt in with RUST_BUILDER=kache on Linux/amd64. Plain Cargo remains the default.
+FROM rust-plain AS rust-kache
+ADD --checksum=sha256:8777f1ed84f04a5951e1d556599e5ab5fbd25ce7f547e324a9392b7c82db958f \
+    https://github.com/kunobi-ninja/kache/releases/download/v2.6.0/kache-x86_64-unknown-linux-musl.tar.gz /tmp/kache.tar.gz
+RUN tar -xzf /tmp/kache.tar.gz -C /usr/local/bin kache kache-engine && \
+    kache --version
+ENV RUSTC_WRAPPER=kache KACHE_CACHE_DIR=/var/cache/kache KACHE_MAX_SIZE=4GiB
+
+FROM rust-${RUST_BUILDER} AS build-rust
 WORKDIR /src/app/rust
 COPY --from=server-base Cargo.toml /src/myscoutee-base/server/rust/
 COPY --from=server-base src/ /src/myscoutee-base/server/rust/src/
 COPY app/rust/ ./
 # Docker checks source content, while Cargo can reuse local crates with older source timestamps.
 # Rebuild only the two local packages on a layer miss and keep compiled dependencies.
-RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/src/app/rust/target,sharing=locked \
+ARG RUST_TARGET_CACHE=/src/app/rust/target
+ARG RUST_ARTIFACT_CACHE=/var/cache/kache
+RUN --mount=type=cache,id=${RUST_ARTIFACT_CACHE},target=/var/cache/kache,sharing=locked \
+    --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=${RUST_TARGET_CACHE},target=/src/app/rust/target,sharing=locked \
     export CARGO_HTTP_MULTIPLEXING=false && \
     cargo clean --locked --release -p myscoutee-base -p myscoutee-template-server && \
-    cargo build --locked --release && cp target/release/myscoutee-template-server /server
+    cargo build --locked --release && \
+    if [ "$RUSTC_WRAPPER" = kache ]; then kache stats && kache daemon stop; fi && \
+    cp target/release/myscoutee-template-server /server
 
 FROM build-${SERVER_LANGUAGE} AS executable
 FROM scratch AS artifact
