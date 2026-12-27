@@ -76,9 +76,12 @@ func accountRoutes(ctx context.Context, mux *http.ServeMux, db bootstrap.Databas
 	return nil
 }
 
+var runServer = bootstrap.Run
+var startupFailure = log.Fatal
+
 func main() {
 	documents := help.Config{Languages: map[string]string{"en": "English", "hu": "Magyar"}}
-	if err := bootstrap.Run("0", initializeDatabase, accountRoutes, documents.Register, platform.Config{}.Register, accounts.Config{}.Register); err != nil {
-		log.Fatal(err)
+	if err := runServer("0", initializeDatabase, accountRoutes, documents.Register, platform.Config{}.Register, accounts.Config{}.Register); err != nil {
+		startupFailure(err)
 	}
 }

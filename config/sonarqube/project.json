@@ -7,6 +7,7 @@
   "modules": {
     "backend": "server/app/java",
     "frontend": "frontend",
-    "microservices": "."
+    "microservices": ".",
+    "runtime": "server/app/go"
   }
 }

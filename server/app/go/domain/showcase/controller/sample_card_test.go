@@ -57,3 +57,22 @@ func TestSelectedMemberReadsRequestedCardPage(t *testing.T) {
 		t.Fatalf("got %d queries, HTTP %d, page %+v", calls, w.Code, result)
 	}
 }
+
+func TestCardDefaultsAndServiceFailure(t *testing.T) {
+	p := &accounts.Principal{User: bson.M{"userId": "member"}}
+	for _, tc := range []struct {
+		query      string
+		page, size int64
+	}{{"", 0, 12}, {"?page=%20&pageSize=%20", 0, 12}, {"?page=1000&pageSize=50", 1000, 50}} {
+		w := httptest.NewRecorder()
+		serveCards(w, httptest.NewRequest(http.MethodGet, "/showcase/cards"+tc.query, nil), p, func(page, size int64) (*dto.Page, int) {
+			if page != tc.page || size != tc.size {
+				t.Fatalf("page %d size %d", page, size)
+			}
+			return &dto.Page{Total: 10}, http.StatusServiceUnavailable
+		})
+		if w.Code != http.StatusServiceUnavailable || w.Body.Len() != 0 {
+			t.Fatalf("unexpected response %d %q", w.Code, w.Body.String())
+		}
+	}
+}

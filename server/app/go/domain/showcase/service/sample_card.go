@@ -24,8 +24,6 @@ func Query(ctx context.Context, db *mongo.Database, page, size int64) (*dto.Page
 	if err != nil {
 		return nil, 503
 	}
-	if items == nil {
-		items = []dto.Card{}
-	}
+	// store.Find initializes an empty slice, including pages past the end.
 	return &dto.Page{Items: items, Total: total}, 200
 }

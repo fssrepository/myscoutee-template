@@ -1,6 +1,6 @@
 {
   "lang": "en",
-  "version": "2026.12.21.1",
+  "version": "2026.12.26.2",
   "messages": {
     "clipboard.paste.permission.help": "Allow clipboard access in site settings, then retry.",
     "accommodation": "Accommodation",
@@ -696,7 +696,7 @@
     "contact.chat.rejected": "Rejected",
     "guide.community.case.quotations.close.label": "Close",
     "groups.bucket.explore": "Explore",
-    "landing.login": "Login",
+    "landing.login": "Login | Sign Up",
     "operator.community.online": "Online",
     "guide.operator.registration.register.label": "Connect",
     "guide.operator.registration.close.label": "Close",

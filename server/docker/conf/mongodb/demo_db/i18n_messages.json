@@ -4167,7 +4167,7 @@
     "_id": "i18n-message-en-landing-login",
     "key": "landing.login",
     "lang": "en",
-    "value": "Login"
+    "value": "Login | Sign Up"
   },
   {
     "_id": "i18n-message-en-operator-community-online",
@@ -9339,7 +9339,7 @@
     "_id": "i18n-message-hu-landing-login",
     "key": "landing.login",
     "lang": "hu",
-    "value": "Belépés"
+    "value": "Belépés | Regisztráció"
   },
   {
     "_id": "i18n-message-hu-operator-community-online",

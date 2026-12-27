@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   frontend:
-    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@c110391320daab25a68df520c304213fb4caf5ee
+    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@06eb98439c06fb5a6c79c5bb75c1c9e4e7cb3be8
     with:
       android: ${{ github.event_name != 'workflow_dispatch' || inputs.android }}
       version: ${{ inputs.version || '1.6.1' }}

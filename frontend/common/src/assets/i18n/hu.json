@@ -1,6 +1,6 @@
 {
   "lang": "hu",
-  "version": "2026.12.21.1",
+  "version": "2026.12.26.2",
   "messages": {
     "clipboard.paste.permission.help": "Engedélyezd a vágólapot a webhelybeállításokban, majd próbáld újra.",
     "accommodation": "Szállás",
@@ -696,7 +696,7 @@
     "contact.chat.rejected": "Elutasítva",
     "guide.community.case.quotations.close.label": "Bezárás",
     "groups.bucket.explore": "Felfedezés",
-    "landing.login": "Belépés",
+    "landing.login": "Belépés | Regisztráció",
     "operator.community.online": "Online",
     "guide.operator.registration.register.label": "Csatlakozás",
     "guide.operator.registration.close.label": "Bezárás",
