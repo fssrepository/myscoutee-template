@@ -67,7 +67,7 @@ The other Compose services share image tags across languages. For the
 [KVM lab](https://github.com/fssrepository/myscoutee-microservices#rebuild-a-deployment),
 export `SERVER_LANGUAGE` in the shell before building and deploying the
 four service images. Each language has a separate image lock.
-The [server benchmarks](https://github.com/fssrepository/myscoutee-backend/blob/master/guides/development/reference/server-performance-1.6.0.md)
+The [server benchmarks](https://github.com/fssrepository/myscoutee/blob/master/guides/development/reference/server-performance-1.6.0.md)
 cover both products.
 
 Keep server messages in `server/docker/conf/mongodb/server-i18n.json`.

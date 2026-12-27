@@ -1,9 +1,6 @@
 {
   "project": "myscoutee-template",
   "type": "application",
-  "frontend_snapshots": {
-    "base": "a348f45c3ce4211aa319363271a9c4dd1b3fc680"
-  },
   "depends_on": [
     "myscoutee-components",
     "myscoutee-base",
@@ -27,5 +24,13 @@
     "MYSCOUTEE_COMPATIBLE_PACKAGE_VERSIONS": "1.6.0"
   },
   "release_notes": "guides/releases/v{version}.md",
-  "release_name": "MyScoutee Template"
+  "release_name": "MyScoutee Template",
+  "matrix": {
+    "server": "go",
+    "frontend": "angular",
+    "mobile": [
+      "android"
+    ]
+  },
+  "base_snapshot": "136c65ea35b9b75ce3ed2fcd8a2163fb825cae69"
 }

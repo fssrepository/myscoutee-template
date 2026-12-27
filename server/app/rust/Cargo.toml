@@ -8,7 +8,7 @@ publish = false
 transport = ["myscoutee-base/transport"]
 
 [dependencies]
-myscoutee-base = { path = "../../myscoutee-base/server/rust", version = "=1.6.0-rust" }
+myscoutee-base = { path = "../../myscoutee-base/server/rust", version = "=1.6.2-snapshot-rust" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 axum = "0.8"
 serde_json = "1"

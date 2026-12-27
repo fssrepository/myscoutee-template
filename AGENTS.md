@@ -18,7 +18,7 @@ existing checkout. A clone failure is a missing-instructions blocker; report it.
 
 ## Keep backend fixes reflected here
 
-When a fix is made in `../myscoutee-backend`, inspect and update the equivalent
+When a fix is made in `../myscoutee`, inspect and update the equivalent
 template implementation in the same task, including affected entry components,
 tests, build scripts and packaging. Preserve this project's own behavior and
 deployment configuration. Generate image locks from this project's own built

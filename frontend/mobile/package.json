@@ -6,6 +6,6 @@
     "verify:apk": "myscoutee-verify-apk"
   },
   "devDependencies": {
-    "@fssrepository/myscoutee-base-mobile": "1.6.0-mobile"
+    "@fssrepository/myscoutee-base-mobile": "file:../../build/snapshots/fssrepository-myscoutee-base-mobile-1.6.2-snapshot-android.tgz"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "https://github.com/fssrepository/myscoutee-backend",
+  "source": "https://github.com/fssrepository/myscoutee",
   "sourceRevision": "ab4f624073457e6f21ace9eb34368cf68e7a4070",
   "status": "File selection/provenance inventory reconciled on 2026-10-12. Implementation and qualification completion are tracked only by the numbered implementation plan.",
   "files": [

@@ -1,14 +1,14 @@
-name: Web and Android
+name: Web and mobile
 on:
   push:
     branches: ['master']
     tags: ['v[0-9]*.[0-9]*.[0-9]*']
   workflow_dispatch:
     inputs:
-      android:
-        description: Include the Android APK and AAB
-        type: boolean
-        default: true
+      mobile_targets:
+        description: Optional JSON array of mobile targets, e.g. ["android"] or []
+        type: string
+        default: ''
       version:
         description: Build-only version
         type: string
@@ -20,9 +20,9 @@ permissions:
 
 jobs:
   frontend:
-    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@06eb98439c06fb5a6c79c5bb75c1c9e4e7cb3be8
+    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@4d595bfd2bbae16d561ae4e20f4c605058a1fafd
     with:
-      android: ${{ github.event_name != 'workflow_dispatch' || inputs.android }}
+      mobile_targets: ${{ inputs.mobile_targets || '' }}
       version: ${{ inputs.version || '1.6.1' }}
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
