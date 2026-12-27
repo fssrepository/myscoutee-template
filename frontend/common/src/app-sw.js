@@ -146,7 +146,7 @@ self.addEventListener('push', event => {
       badge: payload.badge || branding.logoUrl,
       tag: payload.tag,
       data: {
-        url: payload.url || '/game'
+        url: payload.url
       }
     });
   })());
@@ -289,7 +289,7 @@ async function staleWhileRevalidate(request, cacheName, event) {
 async function fetchAndCache(request, cache) {
   const response = await fetch(request, { cache: 'no-store' });
   if (response && (response.ok || response.type === 'opaque')) {
-    cache.put(request, response.clone());
+    await cache.put(request, response.clone()).catch(() => undefined);
   }
   return response;
 }

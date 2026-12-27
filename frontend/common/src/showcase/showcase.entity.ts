@@ -1,11 +1,7 @@
-import type { SampleCardDto } from '../../../../contracts/showcase/showcase.interface';
+import type { SampleCardDto } from './showcase.interface';
 export const SAMPLE_CARDS_TABLE_NAME = 'sampleCards';
 export interface SampleCardsTable { byId: Record<string, SampleCardDto>; ids: string[]; }
 export type ShowcaseMemorySchema = Record<typeof SAMPLE_CARDS_TABLE_NAME, SampleCardsTable>;
-
-declare module '@fssrepository/myscoutee-base/app/shared/core/local/common/memory.schema' {
-  interface ApplicationTables extends ShowcaseMemorySchema {}
-}
 
 export function sampleCardsTable(value: unknown, fallback: unknown): SampleCardsTable {
   const stored = value as Partial<SampleCardsTable> | undefined;

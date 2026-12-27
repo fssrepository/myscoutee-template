@@ -3,10 +3,12 @@
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { JSDOM } = require('jsdom');
-const { consolidateStartupBundles } = require('@fssrepository/myscoutee-base/startup-bundles');
+const { createRequire } = require('node:module');
 
-const frontendRoot = path.resolve(__dirname, '..');
+const react = process.env.FRONTEND_BUILD_FRAMEWORK === 'react';
+const frontendRoot = process.cwd();
+const workspaceRequire = createRequire(path.join(frontendRoot, 'package.json'));
+const { JSDOM } = workspaceRequire('jsdom');
 const outputDir = resolveOutputDir(process.env.FRONTEND_BUILD_OUTPUT_DIR || 'prod');
 const indexPath = path.join(outputDir, 'index.html');
 const serviceWorkerPath = path.join(outputDir, 'app-sw.js');
@@ -24,9 +26,13 @@ const buildId = sanitizeBuildId(explicitBuildId || `${gitSha || 'local'}-${times
 assertFile(indexPath, 'production index.html');
 assertFile(serviceWorkerPath, 'production service worker');
 
-consolidateStartupBundles(outputDir, {
-  localAdaptersInStartup: process.env.FRONTEND_BUILD_PROFILE === 'standalone'
-}).then(manifest => {
+// Vite already writes its entry and static import graph into index.html.
+const startup = react
+  ? Promise.resolve({ startup: [] })
+  : workspaceRequire('@fssrepository/myscoutee-base/startup-bundles').consolidateStartupBundles(outputDir, {
+      localAdaptersInStartup: process.env.FRONTEND_BUILD_PROFILE === 'standalone'
+    });
+startup.then(manifest => {
   stampIndexHtml();
   stampServiceWorker(manifest);
   writeVersionFile();
@@ -72,7 +78,7 @@ function stampIndexHtml() {
   for (const match of html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/g)) {
     const stylesheet = match[1];
     const css = fs.readFileSync(path.join(outputDir, stylesheet), 'utf8');
-    const iconFont = css.match(/url\(["']?([^"'()]*material-icons-[a-z0-9]+\.woff2)["']?\)/i)?.[1];
+    const iconFont = css.match(/url\(["']?([^"'()]*material-icons-[a-z0-9_-]+\.woff2)["']?\)/i)?.[1];
     if (!iconFont) continue;
     const href = path.posix.join(path.posix.dirname(stylesheet), iconFont);
     assertFile(path.join(outputDir, href), 'filled icon font');
@@ -170,7 +176,7 @@ function collectPrecacheBuildAssetUrls(manifest) {
     const script = match[1].toLowerCase() === 'script';
     // Optional diagnostics are cached on use, not as part of the offline shell.
     if (script && /\bid=["']myscoutee-landing-debug-recorder["']/i.test(tag)) continue;
-    if (!script && !/\brel=["']stylesheet["']/i.test(tag)) continue;
+    if (!script && !/\brel=["'](?:stylesheet|modulepreload)["']/i.test(tag)) continue;
     const reference = tag.match(script ? /\bsrc=["']([^"']+)["']/i : /\bhref=["']([^"']+)["']/i)?.[1];
     if (!reference || /^(?:[a-z]+:|\/\/)/i.test(reference)) continue;
     const relativePath = reference.replace(/^\.\//, '').split(/[?#]/)[0];

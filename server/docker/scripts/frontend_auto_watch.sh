@@ -8,16 +8,16 @@ BUILD_CONFIGURATION="${FRONTEND_BUILD_CONFIGURATION:-}"
 BUILD_LOG_FILE="${BUILD_LOG_FILE:-}"
 BUILD_FRONTEND_ROOT="${BUILD_FRONTEND_ROOT:-}"
 SOURCE_SYNC_DEBOUNCE_SECONDS="${SOURCE_SYNC_DEBOUNCE_SECONDS:-1}"
-SOURCE_SYNC_EXCLUDE_REGEX="(^${SOURCE_FRONTEND_ROOT}/(local|dev|e2e|docs|prod|out-tsc|\\.agent)(/|$))|(/(node_modules|dist|\\.angular|\\.git)(/|$))"
+SOURCE_SYNC_EXCLUDE_REGEX="(^${SOURCE_FRONTEND_ROOT}/(local|dev|e2e|docs|prod|build|coverage|out-tsc|\\.agent)(/|$))|(/(node_modules|dist|\\.angular|\\.git)(/|$))"
 # --exclude filters events, but recursive inotifywait still allocates a watch
 # for each directory unless it is explicitly pruned with @path.
 source_watch_paths=("${SOURCE_FRONTEND_ROOT}")
 source_copy_excludes=()
-for directory in node_modules local dev e2e docs prod out-tsc .angular .git .agent dist; do
+for directory in node_modules local dev e2e docs prod build coverage out-tsc .angular .git .agent dist; do
   source_watch_paths+=("@${SOURCE_FRONTEND_ROOT}/${directory}")
   source_copy_excludes+=("--exclude=/${directory}")
 done
-TEMP_BUILD_ROOT_CREATED="false"
+TEMP_BUILD_ROOT=""
 BUILD_OUTPUT_DIR=""
 
 if [[ ! -d "${SOURCE_FRONTEND_ROOT}" ]]; then
@@ -101,8 +101,8 @@ resolve_build_output_dir() {
 
 initialize_build_workspace() {
   if [[ -z "${BUILD_FRONTEND_ROOT}" ]]; then
-    BUILD_FRONTEND_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/myscoutee-frontend-sync.XXXXXX")"
-    TEMP_BUILD_ROOT_CREATED="true"
+    TEMP_BUILD_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/myscoutee-frontend-sync.XXXXXX")"
+    BUILD_FRONTEND_ROOT="${TEMP_BUILD_ROOT}/frontend"
   fi
 
   if [[ "${BUILD_FRONTEND_ROOT}" == "${SOURCE_FRONTEND_ROOT}" ]]; then
@@ -111,6 +111,14 @@ initialize_build_workspace() {
   fi
 
   mkdir -p "${BUILD_FRONTEND_ROOT}"
+  # Both workspaces resolve their shared source and scripts through ../common.
+  local shared sibling
+  shared="$(cd "${SOURCE_FRONTEND_ROOT}/../common" && pwd -P)"
+  sibling="${BUILD_FRONTEND_ROOT}/../common"
+  if [[ ! "${sibling}" -ef "${shared}" ]]; then
+    ln -sT "${shared}" "${sibling}"
+  fi
+  source_watch_paths+=("${shared}/src" "${shared}/scripts")
   BUILD_OUTPUT_DIR="$(resolve_build_output_dir)"
 }
 
@@ -255,8 +263,8 @@ cleanup() {
   if [[ -n "${BUILD_LOG_FILE:-}" && -f "${BUILD_LOG_FILE}" ]]; then
     rm -f "${BUILD_LOG_FILE}" || true
   fi
-  if [[ "${TEMP_BUILD_ROOT_CREATED}" == "true" && -n "${BUILD_FRONTEND_ROOT}" && -d "${BUILD_FRONTEND_ROOT}" ]]; then
-    rm -rf "${BUILD_FRONTEND_ROOT}" || true
+  if [[ -n "${TEMP_BUILD_ROOT}" && -d "${TEMP_BUILD_ROOT}" ]]; then
+    rm -rf "${TEMP_BUILD_ROOT}" || true
   fi
 }
 trap cleanup EXIT INT TERM
@@ -266,8 +274,6 @@ BUILD_MODE="$(resolve_build_mode)"
 validate_build_configuration
 
 initialize_build_workspace
-sync_source_frontend_into_build_workspace
-apply_build_workspace_overrides
 
 if [[ -z "${BUILD_LOG_FILE}" ]]; then
   BUILD_LOG_FILE="$(mktemp)"
@@ -275,20 +281,36 @@ else
   : > "${BUILD_LOG_FILE}"
 fi
 
-cd "${BUILD_FRONTEND_ROOT}"
-
-# The sample ships prebuilt in Base. Refresh the branded document when
-# the application manifest or the installed package changes.
 if [[ "${FRONTEND_FRAMEWORK:-angular}" == react ]]; then
+  script="${BUILD_CONFIGURATION}"
+  if [[ "${script}" == production ]]; then
+    script=prod
+  fi
   wait_for_dependencies
+
+  # Keep a single recursive watch running through each build so edits made
+  # while Vite is busy trigger another build once the source has settled.
+  exec {changes}< <(exec inotifywait -q -m -r --format '%e' -e create,delete,close_write,move \
+    --exclude "${SOURCE_SYNC_EXCLUDE_REGEX}" "${source_watch_paths[@]}")
+  source_sync_pid=$!
   while true; do
     sync_source_frontend_into_build_workspace
-    node_modules/.bin/myscoutee-react "${BUILD_OUTPUT_DIR##*/}"
-    FRONTEND_SOURCE_DIR="${BUILD_OUTPUT_DIR}" bash "${SYNC_SCRIPT}" "${BUILD_MODE}"
-    inotifywait -q -e close_write,moved_to,create "${SOURCE_FRONTEND_ROOT}" >/dev/null
+    if (cd "${BUILD_FRONTEND_ROOT}" && npm run "build:${script}") 2>&1 | tee -a "${BUILD_LOG_FILE}"; then
+      FRONTEND_SOURCE_DIR="${BUILD_OUTPUT_DIR}" bash "${SYNC_SCRIPT}" "${BUILD_MODE}"
+    else
+      echo "React build failed. Waiting for the next source change." >&2
+    fi
+    if ! read -r -u "${changes}"; then
+      echo "Source watcher stopped unexpectedly." >&2
+      exit 1
+    fi
+    while read -r -u "${changes}" -t "${SOURCE_SYNC_DEBOUNCE_SECONDS}"; do :; done
   done
 fi
 
+sync_source_frontend_into_build_workspace
+apply_build_workspace_overrides
+cd "${BUILD_FRONTEND_ROOT}"
 echo "Starting Angular watch build in isolated workspace ${BUILD_FRONTEND_ROOT} using ${BUILD_CONFIGURATION}..."
 WATCHPACK_POLLING="${WATCHPACK_POLLING:-true}" \
 WATCHPACK_POLLING_INTERVAL="${WATCHPACK_POLLING_INTERVAL:-1000}" \

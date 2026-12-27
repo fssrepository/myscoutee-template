@@ -294,7 +294,7 @@ test('missing Angular entry metadata fails before changing the original build', 
 test('the stamped worker installs the startup shell without fetching unused features or font subsets', async () => {
   const dir = fixture();
   try {
-    fs.copyFileSync(new URL('../src/app-sw.js', import.meta.url), path.join(dir, 'app-sw.js'));
+    fs.copyFileSync(new URL('../../common/src/app-sw.js', import.meta.url), path.join(dir, 'app-sw.js'));
     fs.mkdirSync(path.join(dir, 'assets/diagnostics'), {recursive:true});
     fs.writeFileSync(path.join(dir, 'assets/diagnostics/landing.js'), '// diagnostic recorder');
     fs.mkdirSync(path.join(dir, 'media'));
@@ -303,7 +303,7 @@ test('the stamped worker installs the startup shell without fetching unused feat
     fs.writeFileSync(path.join(dir, 'media/material-icons-FILLED001.woff2'), 'FILLED');
     fs.writeFileSync(path.join(dir, 'styles-STYLE001.css'), '@font-face{font-family:Roboto;src:url(media/roboto-latin.woff2)}@font-face{font-family:Material Icons;src:url("./media/material-icons-FILLED001.woff2")}');
     fs.appendFileSync(path.join(dir, 'index.html'), '<script id="myscoutee-landing-debug-recorder" src="/assets/diagnostics/landing.js" async></script><link rel="stylesheet" href="styles-STYLE001.css">');
-    const stamp = () => execFileSync(process.execPath, [new URL('./stamp-prod-build.js', import.meta.url).pathname], {
+    const stamp = () => execFileSync(process.execPath, [new URL('../../common/scripts/stamp-prod-build.js', import.meta.url).pathname], {
       env: {...process.env, FRONTEND_BUILD_OUTPUT_DIR:dir, MYSCOUTEE_UI_BUILD_ID:'startup-precache-test', MYSCOUTEE_VERSION:'9.8.7-test'},
       stdio:'pipe'
     });
@@ -386,7 +386,7 @@ test('absorbs an empty optional entry without adding a network chunk', async () 
 test('standalone stamping removes recorder elements without reconstructing script markup', async () => {
   const dir = fixture();
   try {
-    fs.copyFileSync(new URL('../src/app-sw.js', import.meta.url), path.join(dir, 'app-sw.js'));
+    fs.copyFileSync(new URL('../../common/src/app-sw.js', import.meta.url), path.join(dir, 'app-sw.js'));
     fs.mkdirSync(path.join(dir, 'assets/diagnostics'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'assets/diagnostics/landing.js'), '// recorder');
     const recorder = '<script id="myscoutee-landing-debug-recorder" src="assets/diagnostics/landing.js"></script>';
@@ -394,7 +394,7 @@ test('standalone stamping removes recorder elements without reconstructing scrip
       recorder + '<script id=myscoutee-landing-debug-recorder>globalThis.recorder = true;</script>'
       + '<scrip' + recorder + 't src="injected.js"></script>'
       + '<pre>&lt;script id="literal-text"&gt;</pre>');
-    execFileSync(process.execPath, [new URL('./stamp-prod-build.js', import.meta.url).pathname], {
+    execFileSync(process.execPath, [new URL('../../common/scripts/stamp-prod-build.js', import.meta.url).pathname], {
       env: { ...process.env, FRONTEND_BUILD_OUTPUT_DIR: dir, FRONTEND_BUILD_PROFILE: 'standalone', MYSCOUTEE_UI_BUILD_ID: 'recorder-removal-test' },
       stdio: 'pipe'
     });

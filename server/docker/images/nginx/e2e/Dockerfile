@@ -14,11 +14,18 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
     --mount=type=cache,id=myscoutee-e2e-npm,target=/root/.npm \
     npm ci --no-audit --no-fund
 
-# The React example is already compiled in the Base npm package.
+# Resolve the same sibling common/ tree as the selected local workspace.
 RUN --mount=type=bind,from=frontend-source,target=/source \
+    --mount=type=bind,from=frontend-common,target=/common \
+    set -e; \
+    cp -r /source/src .; \
     if [ -f /source/angular.json ]; then \
-      cp -r /source/angular.json /source/tsconfig*.json /source/src /source/scripts . || exit 1; \
-    fi && npm run build:e2e
+      cp -r /source/angular.json /source/tsconfig*.json /source/scripts .; \
+      ln -s ../common/src shared-assets; \
+    else \
+      cp /source/vite.config.mjs /source/index.html .; \
+    fi; \
+    npm run build:e2e
 
 FROM ${NGINX_BASE_IMAGE}
 COPY --from=nginx-config http/public-routes.map /etc/nginx/public-routes.map

@@ -1,8 +1,8 @@
-import { environment } from './environment';
-import { environment as devEnvironment } from './environment.dev';
-import { environment as e2eEnvironment } from './environment.e2e';
-import { environment as productionEnvironment } from './environment.production';
-import { environment as githubEnvironment } from './environment.github';
+import { environment } from '@common/environments/environment';
+import { environment as devEnvironment } from '@common/environments/environment.dev';
+import { environment as e2eEnvironment } from '@common/environments/environment.e2e';
+import { environment as productionEnvironment } from '@common/environments/environment.production';
+import { environment as githubEnvironment } from '@common/environments/environment.github';
 import { resolveDataSourceRouteMode } from '@fssrepository/myscoutee-base/app/shared/core/base/services/platform/base-route-mode.service';
 
 it('keeps dev, e2e, and production HTTP while local and GitHub remain explicit offline builds', () => {

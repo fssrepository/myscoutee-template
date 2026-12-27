@@ -1,10 +1,9 @@
 import type { ApplicationOptions } from '@fssrepository/myscoutee-base';
-import { SAMPLE_CARDS_TABLE_NAME, sampleCardsTable } from './shared/core/local/source/entity/showcase/showcase.entity';
+import type { ShowcaseMemorySchema } from '@common/showcase/showcase.entity';
+import { registration } from '@common/showcase/registration';
 
 export const showcase = {
-  tables: { [SAMPLE_CARDS_TABLE_NAME]: sampleCardsTable },
-  guideFields: [{ id: 'showcase', screenKey: 'navigation', group: 'controls',
-    i18nKey: 'guide.template.navigation.showcase', order: 1 }],
+  ...registration,
   async loadMemberPages() {
     const { showcasePage } = await import('./member/components/showcase/showcase.component');
     return [showcasePage];
@@ -14,3 +13,7 @@ export const showcase = {
     injector.get(SeedShowcaseRepository).seedDefaults();
   }
 } satisfies Partial<ApplicationOptions>;
+
+declare module '@fssrepository/myscoutee-base/app/shared/core/local/common/memory.schema' {
+  interface ApplicationTables extends ShowcaseMemorySchema {}
+}

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LocalMemoryDb } from '@fssrepository/myscoutee-base/app/shared/core/common/app.db';
 import { SeedShowcaseRepository } from '../../../seed/repositories/showcase/showcase-seed.repository';
 import { LocalShowcaseRepository } from './showcase.repository';
-import type { ShowcaseMemorySchema } from '../../entity/showcase/showcase.entity';
+import type { ShowcaseMemorySchema } from '@common/showcase/showcase.entity';
 
 describe('template sample-card persistence', () => {
   let state: ShowcaseMemorySchema;
@@ -35,6 +35,17 @@ describe('template sample-card persistence', () => {
     expect((await repository.queryPage(0,2)).items[0].title).toBe('Coastal light');
     expect((await repository.queryPage(2,2)).items).toEqual([]);
   });
+  it('sorts restored string ids in server order without mutating the stored index', async () => {
+    TestBed.inject(SeedShowcaseRepository).seedDefaults();
+    const table = state.sampleCards;
+    const original = table.byId[table.ids[0]];
+    table.ids = ['2', '2', '10', '1'];
+    table.byId = Object.fromEntries(table.ids.map(id => [id, {...original, id}]));
+    const first = await TestBed.inject(LocalShowcaseRepository).queryPage(0, 2);
+    expect(first.items.map(item => item.id)).toEqual(['1', '10']);
+    expect(table.ids).toEqual(['2', '2', '10', '1']);
+  });
+
   it('fills a missing seeded end time without replacing saved fields and keeps the same result on reentry', async () => {
     const seed = TestBed.inject(SeedShowcaseRepository);
     seed.seedDefaults();

@@ -3,3 +3,7 @@
 /dev/
 /e2e/
 /docs/
+/build/
+/local/
+/coverage/
+/test-results/

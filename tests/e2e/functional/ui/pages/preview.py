@@ -2,7 +2,11 @@
 """Serve a built Pages artifact locally, including its real 404 redirect document."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[5]/'frontend/angular/docs'
+import os
+framework = os.environ.get('FRONTEND_FRAMEWORK') or 'angular'
+if framework not in ('angular', 'react'):
+    raise ValueError('Invalid FRONTEND_FRAMEWORK')
+ROOT = Path(__file__).resolve().parents[5] / 'frontend' / framework / 'docs'
 assert (ROOT/'app-version.json').is_file() and (ROOT/'404.html').is_file()
 class Pages(SimpleHTTPRequestHandler):
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)

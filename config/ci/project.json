@@ -1,6 +1,9 @@
 {
   "project": "myscoutee-template",
   "type": "application",
+  "frontend_snapshots": {
+    "base": "a348f45c3ce4211aa319363271a9c4dd1b3fc680"
+  },
   "depends_on": [
     "myscoutee-components",
     "myscoutee-base",

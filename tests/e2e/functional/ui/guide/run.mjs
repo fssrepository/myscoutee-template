@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { packageVersion } from '../frontend.mjs';
 import { assertGuideTour } from './assert.mjs';
 import { launchChromeBrowser } from '@fssrepository/myscoutee-e2e/functional/ui/lib/chrome-cdp.mjs';
 import { assertUi } from '../entry/assert.mjs';
 import { stageChatFixture } from '../chat/fixture.mjs';
-const expectedVersion = JSON.parse(readFileSync(new URL('../../../../../frontend/angular/package.json', import.meta.url), 'utf8')).version;
+const expectedVersion = packageVersion;
 const local=process.argv.includes('--local'),fixture=local?null:await stageChatFixture();
 const browser=await launchChromeBrowser({baseUrl:local?(process.env.E2E_LOCAL_BASE_URL??'http://127.0.0.1:4200'):process.env.E2E_SERVER_BASE_URL??'http://localhost'}),page=await browser.newPage();
 

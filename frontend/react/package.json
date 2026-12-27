@@ -1,20 +1,50 @@
 {
   "name": "myscoutee-template-react",
-  "productName": "Templates",
   "version": "1.6.1",
   "private": true,
   "scripts": {
-    "build:prod": "myscoutee-react prod",
-    "build:dev": "myscoutee-react dev",
-    "build:e2e": "myscoutee-react e2e",
-    "build:github": "myscoutee-react docs",
-    "test": "node node_modules/@fssrepository/myscoutee-base/bin/build.test.mjs"
+    "start": "vite",
+    "start:local": "vite",
+    "start:dev": "vite --mode dev",
+    "start:e2e": "vite --mode e2e",
+    "start:prod": "vite --mode production",
+    "build": "npm run build:local",
+    "build:local": "vite build --mode development",
+    "build:dev": "vite build --mode dev",
+    "build:e2e": "vite build --mode e2e",
+    "build:prod": "vite build && FRONTEND_BUILD_FRAMEWORK=react node ../common/scripts/stamp-prod-build.js",
+    "build:github": "vite build --mode github && FRONTEND_BUILD_OUTPUT_DIR=docs FRONTEND_BUILD_PROFILE=standalone FRONTEND_BUILD_FRAMEWORK=react node ../common/scripts/stamp-prod-build.js && touch docs/.nojekyll",
+    "test": "vitest run src",
+    "test:ui": "vitest run src --reporter=default",
+    "test:coverage": "npm test -- --coverage --coverage.reporter=lcov",
+    "posttest": "node ../common/scripts/sonar-paths.mjs",
+    "posttest:coverage": "node ../common/scripts/sonar-paths.mjs coverage/lcov.info",
+    "test:browser": "npm run build:local && node --test scripts/standalone.test.mjs",
+    "test:worker:coverage": "sh ../common/scripts/test-worker-coverage.sh",
+    "test:bootstrap": "node --test ../common/scripts/bootstrap-recovery.test.mjs",
+    "generate:i18n-seeds": "node ../common/scripts/generate-i18n-mongo-seed.js",
+    "audit:i18n-seeds": "node ../common/scripts/audit-i18n-mongo-seed.js"
   },
   "dependencies": {
-    "@fssrepository/myscoutee-base": "1.6.0-react"
+    "@fssrepository/myscoutee-base": "1.6.2-snapshot-react",
+    "@fssrepository/myscoutee-components": "1.6.2-snapshot-react",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "esbuild": "0.28.2",
-    "pngjs": "5.0.0"
+    "@vitest/coverage-v8": "4.1.12",
+    "fake-indexeddb": "6.2.5",
+    "jsdom": "27.4.0",
+    "playwright-core": "1.64.1",
+    "pngjs": "5.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vitest": "4.1.12",
+    "vitest-sonar-reporter": "3.0.0"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.6"
+    }
   }
 }

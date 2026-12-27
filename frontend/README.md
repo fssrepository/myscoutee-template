@@ -1,6 +1,6 @@
 # MyScoutee Template Frontend
 
-A minimal Angular application built from MyScoutee's reusable foundations:
+Angular and React hosts built from MyScoutee's reusable foundations:
 member, administrator and operator screens, profiles, consent, SmartList,
 chat and video calls. Shared components, localization, notifications and guides
 keep the original application's behavior.
@@ -18,9 +18,14 @@ keep the original application's behavior.
 Run `make web` in this directory to build the selected web application.
 `FRONTEND_FRAMEWORK` defaults to `angular` when unset or empty. The same
 selection applies to Compose, GitHub Actions and GitLab CI. Use
-`FRONTEND_FRAMEWORK=react make web` for the Base React and Vite example.
-It has a local hike signup button and no accounts, server data or dependency
-on MyScoutee Components. Export the variable before running Compose too.
+`FRONTEND_FRAMEWORK=react make web` for the React client. Export the variable
+before running Compose or mobile packaging too. Each invocation builds one
+client into its own `prod/` directory and retains the existing release names.
+
+Use matching `-angular` or `-react` versions of Base and Components. For a new
+release publish Components first, then Base, then update the Template lockfiles.
+A local candidate can use `npm cache add <archive>` for each checked tarball
+followed by `npm ci --prefer-offline` in the selected workspace.
 
 Use `make android` or `make huawei` to build and verify a local debug APK.
 Use `make ios` to prepare an Xcode project with the same web assets and
@@ -28,8 +33,8 @@ the app's 1024 px `mobile/ios/AppIcon.png` when the web build has no icon
 of that size. The default release still targets web and Android.
 
 Run these commands from the frontend root with registry access, Node from
-`angular/.nvmrc` and an Android SDK. The first two commands build web alone.
-The APK embeds the same `angular/prod` output. No server checkout is needed.
+`common/.nvmrc` and an Android SDK. The first two commands build web alone.
+The APK embeds the selected web output. No server checkout is needed.
 
 ```sh
 npm --prefix angular ci
@@ -75,7 +80,8 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The local mode uses seeded IndexedDB data and
+Angular serves `http://localhost:4200`. For React run the same npm commands
+from `frontend/react` and open the URL printed by Vite. The local mode uses seeded IndexedDB data and
 needs no backend. Live messaging and calls require the backend deployment.
 For the complete development stack, follow the parent project's guide.
 
@@ -84,13 +90,35 @@ For the complete development stack, follow the parent project's guide.
 | Command | Purpose |
 | --- | --- |
 | `npm run start:dev` | Frontend with the development HTTP backend |
-| `npm test -- --watch=false` | Angular tests |
+| `npm test -- --watch=false` | Tests of the selected workspace |
 | `npm run build:prod` | Production HTTP application in `prod/` |
 | `npm run build:github` | Browser-local Pages application in `docs/` |
 
-The versioned Base and components packages come from npm. The default application
-lives in MyScoutee Base under `frontend/angular`. This directory owns deployment
-inputs and the [removable example](src/app/showcase.ts).
+Base owns the application in both frameworks. This repository provides
+deployment inputs, the [Angular showcase](angular/src/app/showcase.ts) and
+[React showcase](react/src/showcase/index.js). Both hosts read the HTML shell,
+environment files, translations and service worker from [common/src](common/src).
+[common/src/showcase](common/src/showcase) owns the sample data, storage schema,
+seed updates, page ordering and calendar settings. Each host renders the page
+and handles navigation with its own framework.
+
+Keep `common/` beside the selected workspace. The Angular CLI reads shared
+assets through the versioned `angular/shared-assets` and `angular/src/index.html`
+links, so preserve symbolic links on checkout. React builds independently
+with only `react/` and `common/`. Shared build scripts resolve dependencies
+from the selected workspace.
+
+For local checks, run `npm run test:ui` in the selected workspace to exercise
+the host without overwriting its Sonar reports. The bootstrap and worker
+tests run separately.
+
+For a combined SonarQube analysis, install both workspaces and run
+`npm --prefix angular run test:coverage` and `npm --prefix react run test:coverage`
+in sequence. Each writes its own execution and LCOV reports relative to
+the common `frontend/` analysis root. Both hosts report the shared showcase
+sources under `common/src`. The Angular coverage command also runs the
+shared worker suite once. Either workspace can run `npm run test:worker:coverage`
+and `npm run test:bootstrap` independently.
 
 ## GitHub Pages
 

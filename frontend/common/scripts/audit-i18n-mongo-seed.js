@@ -4,12 +4,14 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const ts = require('typescript');
+const { createRequire } = require('node:module');
+const ts = createRequire(path.resolve('package.json'))('typescript');
 const auditPolicy = require('./i18n-audit-policy.json');
 
 const frontendRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(frontendRoot, '../..');
 const mongoRoot = path.join(repoRoot, 'server/docker/conf/mongodb');
+const sources = [path.join(frontendRoot, 'src'), path.resolve('src')];
 const languages = ['en', 'hu'];
 const seedDatabases = ['demo_db', 'e2e_db', 'myscoutee_db'];
 const issues = [];
@@ -59,13 +61,13 @@ function validateJobCatalogReferences(databaseName) {
 
 function validateLiteralNotificationKeyReferences() {
   const roots = [
-    path.join(frontendRoot, 'src'),
+    ...sources,
     path.join(repoRoot, 'server/app/java/src/main/java')
   ];
   const knownKeys = new Set(Object.keys(bundles.get('en').messages));
   const expression = /['"](notification\.[A-Za-z0-9_.-]+[A-Za-z0-9])['"]/g;
   for (const root of roots) {
-    for (const filePath of sourceFilesByExtension(root, /\.(?:html|java|ts)$/)) {
+    for (const filePath of sourceFilesByExtension(root, /\.(?:html|java|[jt]sx?)$/)) {
       const source = fs.readFileSync(filePath, 'utf8');
       expression.lastIndex = 0;
       for (const match of source.matchAll(expression)) {
@@ -93,7 +95,7 @@ function validateUiModelReferences() {
   const namespaces = new Set([...knownKeys].map(key => key.split('.')[0]));
   const normalize = value => value.trim().replace(/\s+/g, ' ').toLowerCase();
   const knownCopy = new Set([...bundles.values()].flatMap(bundle => Object.values(bundle.messages).map(normalize)));
-  for (const filePath of sourceFiles(path.join(frontendRoot, 'src')).filter(file => file.endsWith('.ts'))) {
+  for (const filePath of sources.flatMap(sourceFiles).filter(file => /\.[jt]sx?$/.test(file))) {
     const source = ts.createSourceFile(filePath, fs.readFileSync(filePath, 'utf8'), ts.ScriptTarget.Latest, true);
     function check(value) {
       if (ts.isConditionalExpression(value)) {
@@ -129,7 +131,7 @@ function validateUiModelReferences() {
 // These option labels are assembled at runtime. Read their values from the
 // contracts, so extending an option list also requires both translations.
 function validateProductOptionReferences() {
-  const contracts = path.join(frontendRoot, 'src/app/shared/core/contracts');
+  const contracts = path.join(frontendRoot, 'src/showcase');
   const definitions = auditPolicy.optionDefinitions;
   for (const [file, name, prefix] of definitions) {
     const source = fs.readFileSync(path.join(contracts, file), 'utf8');
@@ -266,7 +268,6 @@ function validateSourceKeySets() {
 }
 
 function validateLiteralSourceReferences() {
-  const sourceRoot = path.join(frontendRoot, 'src');
   const knownKeys = new Set(Object.keys(bundles.get('en').messages));
   const patterns = [
     {
@@ -279,7 +280,7 @@ function validateLiteralSourceReferences() {
     }
   ];
 
-  for (const filePath of sourceFiles(sourceRoot)) {
+  for (const filePath of sources.flatMap(sourceFiles)) {
     const source = fs.readFileSync(filePath, 'utf8');
     for (const { label, expression } of patterns) {
       expression.lastIndex = 0;
@@ -297,8 +298,8 @@ function validateLiteralSourceReferences() {
 }
 
 function sourceFiles(directory) {
-  return sourceFilesByExtension(directory, /\.(?:html|ts)$/).filter(
-    filePath => !/\.spec\.ts$/.test(filePath)
+  return sourceFilesByExtension(directory, /\.(?:html|[jt]sx?)$/).filter(
+    filePath => !/\.spec\.[jt]sx?$/.test(filePath)
   );
 }
 

@@ -1,6 +1,6 @@
 # MyScoutee Template
 
-An Angular template with seven server implementations, authentication,
+An Angular and React template with seven server implementations, authentication,
 profiles, chat, calls, notifications and reusable UI components.
 
 ## Building a 1.6.0 server
@@ -106,17 +106,26 @@ It includes the client tools under `/usr/share/myscoutee-template/`.
 
 ## Source checkout
 
-The template contains no Git submodules. Install the pinned Angular Base and
-components packages from GitHub Packages with npm.
+The template contains no Git submodules. Select the web client with
+`FRONTEND_FRAMEWORK`. The default is `angular`. For snapshot dependencies, prepare both archives from the Template root before
+installing the selected frontend. The source commit comes from
+`config/ci/project.json` and npm checks both archive digests. Tagged releases
+require published packages.
 
 ```sh
-npm --prefix frontend/angular ci
+FRONTEND_FRAMEWORK=react python3 ../myscoutee-ci/scripts/frontend.py snapshot
 ```
 
-[The entry point](frontend/angular/src/main.ts) supplies the deployment settings and
-registers [Sample Card](frontend/angular/src/app/showcase.ts). Remove its import and
-spread from the entry point to run the default application without the example.
-The feature owns its menu, data, persistence and HTTP and local adapters.
+```sh
+FRONTEND_FRAMEWORK=react make -C frontend web
+```
+
+The [Angular entry](frontend/angular/src/main.ts) and
+[React entry](frontend/react/src/main.jsx) supply deployment settings and
+register Sample Card. Remove the showcase import and spread from the selected
+entry to run the default Base application. The two hosts use
+[common](frontend/common) for deployment inputs, sample data and paging.
+Each workspace owns its framework-specific entry, page and adapters. See the [frontend guide](frontend/README.md).
 
 E2E helpers are also
 versioned npm dependencies. nginx and MCP use released GHCR images, with no

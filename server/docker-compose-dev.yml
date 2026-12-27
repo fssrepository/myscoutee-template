@@ -253,6 +253,7 @@ services:
       TZ: ${CONTAINER_TIMEZONE:-Europe/Brussels}
     volumes:
     - ../frontend/${FRONTEND_FRAMEWORK:-angular}:/workspace/frontend
+    - ../frontend/common:/workspace/common:ro
     - ./docker/conf/nginx/app/myscoutee:/workspace/nginx-html
     - ./docker/scripts/sync_frontend_assets.sh:/scripts/sync_frontend_assets.sh:ro
     - ./docker/scripts/frontend_auto_watch.sh:/scripts/frontend_auto_watch.sh:ro

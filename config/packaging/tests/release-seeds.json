@@ -147,7 +147,7 @@
         "chatMessages": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/chatMessages",
         "contactChatAccess": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/contactChatAccess",
         "userNotifications": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/notifications",
-        "sampleCards": "src/app/shared/core/local/seed/data/sample-cards"
+        "sampleCards": "../common/src/showcase/sample-cards"
       },
       "media": {
         "publicPrefix": "/media/public?",

@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { JSDOM } from 'jsdom';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+const { JSDOM } = createRequire(resolve('package.json'))('jsdom');
 
 const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
 const document = new JSDOM(html).window.document;
