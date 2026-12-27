@@ -22,6 +22,6 @@
     "seed-image-variants": "myscoutee-packaging seed-image-variants"
   },
   "devDependencies": {
-    "@fssrepository/myscoutee-packaging": "1.6.1"
+    "@fssrepository/myscoutee-packaging": "https://codeload.github.com/fssrepository/myscoutee-packaging/tar.gz/de40896e6d31ea8be6231eabbe1479aeb4d3b599"
   }
 }
