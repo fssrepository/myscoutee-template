@@ -10,6 +10,13 @@ if (names.includes('contactChatAccess')) {
 }
 db.chatAccess.createIndex({leftUserId: 1});
 db.chatAccess.createIndex({rightUserId: 1});
+// Match the active chat list, including rooms created before archivedAtIso existed.
+db.chats.createIndex({ownerUserId: 1, dateIso: -1, id: 1},
+    {name: 'chat_active_owner_date_id', partialFilterExpression: {archivedAtIso: null}});
+// The full owner/date/id index already covers the shorter owner/date prefix.
+if (db.chats.getIndexes().some(index => index.name === 'chat_owner_date')) {
+    db.chats.dropIndex('chat_owner_date');
+}
 }
 
 {

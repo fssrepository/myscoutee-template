@@ -180,12 +180,12 @@ Array.from(new Set(configuredDatabases)).forEach(databaseName => {
     { name: 'chat_public_id_lookup' }
   );
   portalDb.chats.createIndex(
-    { ownerUserId: 1, dateIso: -1 },
-    { name: 'chat_owner_date' }
+    { ownerUserId: 1, dateIso: -1, id: 1 },
+    { name: 'chat_owner_date_id' }
   );
   portalDb.chats.createIndex(
     { ownerUserId: 1, dateIso: -1, id: 1 },
-    { name: 'chat_owner_date_id' }
+    { name: 'chat_active_owner_date_id', partialFilterExpression: { archivedAtIso: null } }
   );
   portalDb.chats.createIndex(
     { ownerUserId: 1, unread: -1, dateIso: -1, id: 1 },

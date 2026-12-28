@@ -29,6 +29,8 @@ for (const name of ['users', 'deploymentConfigurations', 'contactChatAccess']) {
     db.getCollection(name).insertMany(read('/previous/' + database + '-' + name + '.json'));
 }
 db.chatAccess.createIndex({leftUserId: 1});
+db.chats.createIndex({ownerUserId: 1, dateIso: -1}, {name: 'chat_owner_date'});
+db.chats.createIndex({ownerUserId: 1, dateIso: -1, id: 1}, {name: 'chat_owner_date_id'});
 db.users.insertMany([
     {_id: 'friends', status: 'F', profileStatus: 'friends only', previousProfileStatus: 'public'},
     {_id: 'legacy', status: 'H', workspaceGroupId: 'group'},
@@ -43,6 +45,12 @@ const migrated = rows();
 const expected = read('/fresh/' + database + '/users.json');
 check.equal(migrated.length, expected.length + 4);
 const plain = value => JSON.parse(EJSON.stringify(value));
+const chatIndexes = db.chats.getIndexes();
+check.ok(!chatIndexes.some(index => index.name === 'chat_owner_date'));
+check.ok(chatIndexes.some(index => index.name === 'chat_owner_date_id'));
+const active = chatIndexes.find(index => index.name === 'chat_active_owner_date_id');
+check.deepEqual(plain(active.key), {ownerUserId: 1, dateIso: -1, id: 1});
+check.deepEqual(plain(active.partialFilterExpression), {archivedAtIso: null});
 check.ok(!db.getCollectionNames().includes('contactChatAccess'));
 const access = () => plain(db.chatAccess.find().sort({_id: 1}).toArray());
 const seededAccess = plain(read('/fresh/' + database + '/chatAccess.json'));
@@ -58,6 +66,17 @@ load('/migrations/1.6.2/migrate.js');
 load('/runner.js');
 check.deepEqual(access(), initialAccess);
 check.deepEqual(plain(rows()), plain(migrated));
+// Tied dates, an absent archive field and an explicit null must page together.
+const rooms = Array.from({length: 500}, (_, i) => ({
+    ownerUserId: 'page-test', id: String(i).padStart(3, '0'), dateIso: '2026-03-01',
+    ...(i % 5 === 0 ? {archivedAtIso: '2026-04-01'} : i % 2 ? {archivedAtIso: null} : {})
+}));
+db.chats.insertMany(rooms);
+const filter = {ownerUserId: 'page-test', archivedAtIso: null};
+const page = () => db.chats.find(filter).sort({dateIso: -1, id: 1}).skip(380).limit(20);
+check.equal(db.chats.countDocuments(filter), 400);
+check.deepEqual(plain(page().toArray().map(r => r.id)), plain(rooms.filter(r => !r.archivedAtIso).slice(380).map(r => r.id)));
+check.equal(page().explain('executionStats').executionStats.totalDocsExamined, 20);
 print(database + ' profiles matched fresh install: ' + expected.length);
 JS
 done
