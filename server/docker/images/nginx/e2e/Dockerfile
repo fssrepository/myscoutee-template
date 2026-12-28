@@ -11,6 +11,7 @@ WORKDIR /frontend
 
 COPY --from=frontend-source package.json package-lock.json .npmrc ./
 RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
+    --mount=type=bind,from=frontend-snapshots,target=/build/snapshots \
     --mount=type=cache,id=myscoutee-e2e-npm,target=/root/.npm \
     npm ci --no-audit --no-fund
 

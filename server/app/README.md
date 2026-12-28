@@ -6,16 +6,19 @@ The Java project includes its test in `java/src/test`.
 
 ## Building from the template root
 
-For Java, use JDK 25 and the [Base Maven repository](../../README.md#building-a-160-server).
+For Java, use JDK 25. Gradle downloads MyScoutee Base from GitHub Packages.
+Set `gpr.user` and `gpr.key` in your private `~/.gradle/gradle.properties`
+or point `MYSCOUTEE_BASE_REPOSITORY` at a local Maven repository.
 
 ```sh
 (cd server/app/java && ./gradlew standardTest && ./gradlew bootJar)
 ```
 
-For Go, Rust, Python, Node.js, .NET and PHP, follow the
-[Compose build instructions](../../README.md#building-a-160-server).
-Compose and release builds supply the selected Base sources through the
-`server-base` Docker build context.
+For Go, Rust, Python, Node.js, .NET and PHP, check out the matching
+[MyScoutee Base](https://github.com/fssrepository/myscoutee-base) in
+`../myscoutee-base`. Compose passes the selected sources to Docker through
+the `server-base` build context. Select the [server implementation](../../README.md#server-implementations)
+with `SERVER_LANGUAGE`.
 
 ```sh
 SERVER_LANGUAGE=dotnet docker compose -f server/docker-compose.e2e.yml build server

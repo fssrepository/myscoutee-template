@@ -83,6 +83,10 @@ sync_once() {
 
   if [[ "${MODE}" == "prod" ]]; then
     delete_args=(--delete)
+  elif [[ "${WATCH_MODE}" != "watch" && -s "${SOURCE_DIR}/index.html" ]]; then
+    # Retire stale chunks only once the initial dev build is complete.
+    # Keep chunks used by open pages during incremental rebuilds.
+    delete_args=(--delete-after)
   fi
 
   while true; do

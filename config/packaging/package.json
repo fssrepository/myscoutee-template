@@ -16,12 +16,12 @@
     "verify-firebase": "node tests/verify-firebase.mjs",
     "verify-browser": "myscoutee-packaging verify-browser",
     "seed-parity": "myscoutee-packaging seed-parity",
-    "development": "myscoutee-packaging development",
+    "development": "LOCAL_COMPOSE_PROJECT=${LOCAL_COMPOSE_PROJECT:-myscoutee-template-dev} myscoutee-packaging development",
     "qualification": "myscoutee-packaging qualification",
     "qa-release": "myscoutee-packaging qa-release",
     "seed-image-variants": "myscoutee-packaging seed-image-variants"
   },
   "devDependencies": {
-    "@fssrepository/myscoutee-packaging": "https://codeload.github.com/fssrepository/myscoutee-packaging/tar.gz/de40896e6d31ea8be6231eabbe1479aeb4d3b599"
+    "@fssrepository/myscoutee-packaging": "https://codeload.github.com/fssrepository/myscoutee-packaging/tar.gz/472862dccadb07a0fcebfca510819ecfa0603613"
   }
 }

@@ -53,6 +53,8 @@
 "/api/media/images/import" 1;
 "/api/media/private" 1;
 "/api/media/public" 1;
+"/api/navigator/contacts/blocked" 1;
+"/api/navigator/contacts/chat-access" 1;
 "/api/notifications" 1;
 "/api/notifications/preferences" 1;
 "/api/notifications/sync" 1;
@@ -99,6 +101,7 @@
 "~^/admin(?:/.*)?$" 1;
 "~^/api/(?:activities/chats/ws|admin/notifications/ws)$" 1;
 "~^/api/activities/chats/[^/]+/header\\-sync$" 1;
+"~^/api/activities/chats/[^/]+/leave$" 1;
 "~^/api/activities/chats/[^/]+/members/page$" 1;
 "~^/api/activities/chats/[^/]+/messages$" 1;
 "~^/api/activities/chats/[^/]+/messages/[^/]+/attachments$" 1;
@@ -114,6 +117,7 @@
 "~^/api/integrations/tokens/[^/]+$" 1;
 "~^/api/integrations/v1/chats/[^/]+$" 1;
 "~^/api/integrations/v1/chats/[^/]+/messages$" 1;
+"~^/api/navigator/contacts/[^/]+/chat\\-access$" 1;
 "~^/api/notifications/[^/]+/read$" 1;
 "~^/api/operator/configuration/tls/jobs/[^/]+$" 1;
 "~^/api/operator/updates/jobs/[^/]+$" 1;

@@ -40,9 +40,9 @@ func testDatabase(t *testing.T, monitor *event.CommandMonitor, replies ...bson.D
 	return bootstrap.Databases{Redis: streams, Real: db, Demo: db, Changes: map[*mongo.Database]*mongoconfig.Changes{db: {}}}
 }
 
-func TestInitializeDatabaseRequiresRuleAndMediaIndexes(t *testing.T) {
+func TestInitializeDatabaseRequiresChatAccessRuleAndMediaIndexes(t *testing.T) {
 	ok := bson.D{{Key: "ok", Value: 1}}
-	replies := []bson.D{ok, emptyBatch("notificationRuleConfigs"), ok}
+	replies := []bson.D{ok, ok, emptyBatch("notificationRuleConfigs"), ok}
 	for i := 0; i <= len(replies); i++ {
 		db := testDatabase(t, nil, replies[:i]...)
 		if err := initializeDatabase(t.Context(), http.NewServeMux(), db); (err == nil) != (i == len(replies)) {
@@ -104,6 +104,19 @@ func TestTemplateRoutes(t *testing.T) {
 				}
 			}
 			if tc.success {
+				for _, route := range []struct{ method, path string }{
+					{"GET", "/navigator/contacts/chat-access"},
+					{"PUT", "/navigator/contacts/peer/chat-access"},
+				} {
+					w := httptest.NewRecorder()
+					mux.ServeHTTP(w, httptest.NewRequest(route.method, route.path, nil))
+					if w.Code != http.StatusUnauthorized {
+						t.Errorf("anonymous %s %s returned %d", route.method, route.path, w.Code)
+					}
+				}
+				if _, pattern := mux.Handler(httptest.NewRequest("GET", "/navigator/contacts", nil)); pattern != "" {
+					t.Fatal("product address book registered in Template")
+				}
 				w := httptest.NewRecorder()
 				mux.ServeHTTP(w, httptest.NewRequest("GET", "/showcase/cards", nil))
 				if w.Code != 401 {

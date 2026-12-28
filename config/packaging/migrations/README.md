@@ -15,3 +15,7 @@ Make each operation safe to retry after an interrupted release.
 
 The 1.6.0 step adds list indexes and missing server translations. Existing
 messages for the same key and language keep their text.
+
+The 1.6.2 step normalizes current and pre-deletion visibility for accounts
+and workspace profiles. It preserves lifecycle states and uses public
+visibility when the old host marker held no separate visibility.

@@ -1,3 +1,5 @@
+name: myscoutee-template-dev
+
 # Compatibility entrypoint; the complete local dev stack lives in
 # docker-compose-dev.yml.
 include:

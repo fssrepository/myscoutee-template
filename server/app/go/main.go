@@ -12,6 +12,7 @@ import (
 	accountservice "github.com/fssrepository/myscoutee-base/server/go/domain/accounts/service"
 	chat "github.com/fssrepository/myscoutee-base/server/go/domain/chat/config"
 	devices "github.com/fssrepository/myscoutee-base/server/go/domain/chat/controller"
+	chatrepo "github.com/fssrepository/myscoutee-base/server/go/domain/chat/repository"
 	chats "github.com/fssrepository/myscoutee-base/server/go/domain/chat/service"
 	email "github.com/fssrepository/myscoutee-base/server/go/domain/email/controller"
 	help "github.com/fssrepository/myscoutee-base/server/go/domain/help/controller"
@@ -28,6 +29,9 @@ import (
 
 func initializeDatabase(ctx context.Context, _ *http.ServeMux, db bootstrap.Databases) error {
 	return db.Across(func(database *mongo.Database) error {
+		if err := chatrepo.EnsureContactAccessIndexes(ctx, database); err != nil {
+			return err
+		}
 		if err := indexes.EnsureRules(ctx, database); err != nil {
 			return err
 		}
@@ -49,9 +53,13 @@ func accountRoutes(ctx context.Context, mux *http.ServeMux, db bootstrap.Databas
 	platform.RegisterTLS(mux, auth, "/var/lib/myscoutee-template/tls")
 	devices.RegisterDevices(mux, auth)
 	chatState := devices.RegisterChats(ctx, mux, auth, db.Redis, chats.Presentation{})
+	chatState.RegisterChatAccess(mux, auth, nil)
 	integrationAPI := integrations.Config{DisableWebhooks: nil}
 	integrationAPI.Register(mux, auth, chatState)
 	registries := jobs.ScheduledJobs(db, false)
+	for _, registry := range registries {
+		chats.WatchContactAccess(db.Changes[registry.DB], jobs.Outbox{DB: registry.DB, Demo: registry.Demo, Firebase: auth.FirebaseEnabled(), Routing: auth.Notifications})
+	}
 	for _, worker := range integrationAPI.WebhookWorkers(auth, registries) {
 		worker.Watch(db.Changes[worker.Registry.DB])
 	}

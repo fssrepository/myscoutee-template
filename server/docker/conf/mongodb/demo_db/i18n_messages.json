@@ -21814,5 +21814,353 @@
     "key": "explanation.loading.aria",
     "lang": "hu",
     "value": "Magyarázat betöltése"
+  },
+  {
+    "_id": "i18n-message-en-profile-mode-standard",
+    "key": "profile.mode.standard",
+    "lang": "en",
+    "value": "Standard"
+  },
+  {
+    "_id": "i18n-message-en-profile-type-select-aria",
+    "key": "profile.type.select.aria",
+    "lang": "en",
+    "value": "Choose profile type"
+  },
+  {
+    "_id": "i18n-message-en-profile-visibility-change-aria",
+    "key": "profile.visibility.change.aria",
+    "lang": "en",
+    "value": "Change visibility"
+  },
+  {
+    "_id": "i18n-message-hu-profile-mode-standard",
+    "key": "profile.mode.standard",
+    "lang": "hu",
+    "value": "Standard"
+  },
+  {
+    "_id": "i18n-message-hu-profile-type-select-aria",
+    "key": "profile.type.select.aria",
+    "lang": "hu",
+    "value": "Profiltípus kiválasztása"
+  },
+  {
+    "_id": "i18n-message-hu-profile-visibility-change-aria",
+    "key": "profile.visibility.change.aria",
+    "lang": "hu",
+    "value": "Láthatóság módosítása"
+  },
+  {
+    "_id": "i18n-message-en-notification-kind-contact-chat-approved-message",
+    "key": "notification.kind.contact-chat-approved.message",
+    "lang": "en",
+    "value": "Your direct chat request was approved. You can now chat."
+  },
+  {
+    "_id": "i18n-message-en-notification-kind-contact-chat-approved-title",
+    "key": "notification.kind.contact-chat-approved.title",
+    "lang": "en",
+    "value": "Chat request approved"
+  },
+  {
+    "_id": "i18n-message-en-notification-kind-contact-chat-rejected-message",
+    "key": "notification.kind.contact-chat-rejected.message",
+    "lang": "en",
+    "value": "Your direct chat request was rejected."
+  },
+  {
+    "_id": "i18n-message-en-notification-kind-contact-chat-rejected-title",
+    "key": "notification.kind.contact-chat-rejected.title",
+    "lang": "en",
+    "value": "Chat request rejected"
+  },
+  {
+    "_id": "i18n-message-en-notification-kind-contact-chat-requested-message",
+    "key": "notification.kind.contact-chat-requested.message",
+    "lang": "en",
+    "value": "You received a direct chat request."
+  },
+  {
+    "_id": "i18n-message-en-notification-kind-contact-chat-requested-title",
+    "key": "notification.kind.contact-chat-requested.title",
+    "lang": "en",
+    "value": "Chat request"
+  },
+  {
+    "_id": "i18n-message-hu-notification-kind-contact-chat-approved-message",
+    "key": "notification.kind.contact-chat-approved.message",
+    "lang": "hu",
+    "value": "Elfogadták a közvetlen chatkérelmedet. Most már beszélgethettek."
+  },
+  {
+    "_id": "i18n-message-hu-notification-kind-contact-chat-approved-title",
+    "key": "notification.kind.contact-chat-approved.title",
+    "lang": "hu",
+    "value": "Elfogadott chatkérelem"
+  },
+  {
+    "_id": "i18n-message-hu-notification-kind-contact-chat-rejected-message",
+    "key": "notification.kind.contact-chat-rejected.message",
+    "lang": "hu",
+    "value": "Elutasították a közvetlen chatkérelmedet."
+  },
+  {
+    "_id": "i18n-message-hu-notification-kind-contact-chat-rejected-title",
+    "key": "notification.kind.contact-chat-rejected.title",
+    "lang": "hu",
+    "value": "Elutasított chatkérelem"
+  },
+  {
+    "_id": "i18n-message-hu-notification-kind-contact-chat-requested-message",
+    "key": "notification.kind.contact-chat-requested.message",
+    "lang": "hu",
+    "value": "Közvetlen chatkérelmet kaptál."
+  },
+  {
+    "_id": "i18n-message-hu-notification-kind-contact-chat-requested-title",
+    "key": "notification.kind.contact-chat-requested.title",
+    "lang": "hu",
+    "value": "Chatkérelem"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-approve-message",
+    "key": "contact.chat.approve.message",
+    "lang": "en",
+    "value": "You can message each other. Your contacts will stay unchanged."
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-approve-question",
+    "key": "contact.chat.approve.question",
+    "lang": "en",
+    "value": "Would you like to allow direct chat?"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-error",
+    "key": "contact.chat.error",
+    "lang": "en",
+    "value": "The chat request could not be updated. Please try again."
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-reject-message",
+    "key": "contact.chat.reject.message",
+    "lang": "en",
+    "value": "Reject this direct chat request?"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-reject-question",
+    "key": "contact.chat.reject.question",
+    "lang": "en",
+    "value": "Would you like to reject this chat request?"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-requests",
+    "key": "contact.chat.requests",
+    "lang": "en",
+    "value": "Requests"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-requests-empty",
+    "key": "contact.chat.requests.empty",
+    "lang": "en",
+    "value": "No pending requests"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-approve-message",
+    "key": "contact.chat.approve.message",
+    "lang": "hu",
+    "value": "Írhattok egymásnak. A névjegyeitek változatlanok maradnak."
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-approve-question",
+    "key": "contact.chat.approve.question",
+    "lang": "hu",
+    "value": "Engedélyezed a közvetlen csevegést?"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-error",
+    "key": "contact.chat.error",
+    "lang": "hu",
+    "value": "A chatkérelem nem frissíthető. Próbáld újra."
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-reject-message",
+    "key": "contact.chat.reject.message",
+    "lang": "hu",
+    "value": "Elutasítod ezt a közvetlen chatkérelmet?"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-reject-question",
+    "key": "contact.chat.reject.question",
+    "lang": "hu",
+    "value": "Elutasítod ezt a csevegési kérelmet?"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-requests",
+    "key": "contact.chat.requests",
+    "lang": "hu",
+    "value": "Kérelmek"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-requests-empty",
+    "key": "contact.chat.requests.empty",
+    "lang": "hu",
+    "value": "Nincs függő kérelem"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-blocked",
+    "key": "contact.chat.blocked",
+    "lang": "en",
+    "value": "Blocked"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-blocked-empty",
+    "key": "contact.chat.blocked.empty",
+    "lang": "en",
+    "value": "No blocked people"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-unblock",
+    "key": "contact.chat.unblock",
+    "lang": "en",
+    "value": "Unblock"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-blocked",
+    "key": "contact.chat.blocked",
+    "lang": "hu",
+    "value": "Letiltottak"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-blocked-empty",
+    "key": "contact.chat.blocked.empty",
+    "lang": "hu",
+    "value": "Senkit sem tiltottál le."
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-unblock",
+    "key": "contact.chat.unblock",
+    "lang": "hu",
+    "value": "Tiltás feloldása"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-block",
+    "key": "contact.chat.block",
+    "lang": "en",
+    "value": "Block"
+  },
+  {
+    "_id": "i18n-message-en-confirmation-leave-chat",
+    "key": "confirmation.leave.chat",
+    "lang": "en",
+    "value": "Leave chat?"
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-block-inviter-message",
+    "key": "contact.chat.block.inviter.message",
+    "lang": "en",
+    "value": "Block the person who invited you? You will no longer see each other’s profiles or be able to contact each other directly. You will both stay in this group and see each other’s messages."
+  },
+  {
+    "_id": "i18n-message-en-contact-chat-block-message",
+    "key": "contact.chat.block.message",
+    "lang": "en",
+    "value": "You will leave this chat. You will no longer see each other’s profiles or be able to contact each other. The other person can still read past messages without your name or photo."
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-block",
+    "key": "contact.chat.block",
+    "lang": "hu",
+    "value": "Letiltás"
+  },
+  {
+    "_id": "i18n-message-hu-confirmation-leave-chat",
+    "key": "confirmation.leave.chat",
+    "lang": "hu",
+    "value": "Kilépsz a csevegésből?"
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-block-inviter-message",
+    "key": "contact.chat.block.inviter.message",
+    "lang": "hu",
+    "value": "Letiltod azt, aki meghívott? Ezután nem látjátok egymás profilját, és nem tudtok közvetlenül írni egymásnak. Mindketten a csoportban maradtok, és látjátok egymás üzeneteit."
+  },
+  {
+    "_id": "i18n-message-hu-contact-chat-block-message",
+    "key": "contact.chat.block.message",
+    "lang": "hu",
+    "value": "Kilépsz a beszélgetésből. Nem látjátok egymás profilját, és nem tudtok kapcsolatba lépni egymással. A másik fél a neved és a képed nélkül továbbra is olvashatja a korábbi üzeneteket."
+  },
+  {
+    "_id": "i18n-message-en-guide-chats-requests-label",
+    "key": "guide.chats.requests.label",
+    "lang": "en",
+    "value": "Chat requests"
+  },
+  {
+    "_id": "i18n-message-en-guide-chats-requests-description",
+    "key": "guide.chats.requests.description",
+    "lang": "en",
+    "value": "Open Requests. Use the three dots beside a request to accept or reject it. Accepted chats appear in your list."
+  },
+  {
+    "_id": "i18n-message-en-guide-chats-request-actions-label",
+    "key": "guide.chats.request.actions.label",
+    "lang": "en",
+    "value": "Accept or reject"
+  },
+  {
+    "_id": "i18n-message-en-guide-chats-request-actions-description",
+    "key": "guide.chats.request.actions.description",
+    "lang": "en",
+    "value": "Use the three dots on a row to accept or reject that request."
+  },
+  {
+    "_id": "i18n-message-en-guide-chats-blocked-label",
+    "key": "guide.chats.blocked.label",
+    "lang": "en",
+    "value": "Blocked people"
+  },
+  {
+    "_id": "i18n-message-en-guide-chats-blocked-description",
+    "key": "guide.chats.blocked.description",
+    "lang": "en",
+    "value": "Review the people you blocked. Use the row menu to unblock someone."
+  },
+  {
+    "_id": "i18n-message-hu-guide-chats-requests-label",
+    "key": "guide.chats.requests.label",
+    "lang": "hu",
+    "value": "Csevegési kérelmek"
+  },
+  {
+    "_id": "i18n-message-hu-guide-chats-requests-description",
+    "key": "guide.chats.requests.description",
+    "lang": "hu",
+    "value": "Nyisd meg a Kérelmeket. A sor végén a három pontra koppintva elfogadhatod vagy elutasíthatod a kérelmet. Elfogadás után a beszélgetés megjelenik a listában."
+  },
+  {
+    "_id": "i18n-message-hu-guide-chats-request-actions-label",
+    "key": "guide.chats.request.actions.label",
+    "lang": "hu",
+    "value": "Elfogadás vagy elutasítás"
+  },
+  {
+    "_id": "i18n-message-hu-guide-chats-request-actions-description",
+    "key": "guide.chats.request.actions.description",
+    "lang": "hu",
+    "value": "A sor végén a három pontra koppintva elfogadhatod vagy elutasíthatod a kérelmet."
+  },
+  {
+    "_id": "i18n-message-hu-guide-chats-blocked-label",
+    "key": "guide.chats.blocked.label",
+    "lang": "hu",
+    "value": "Letiltott személyek"
+  },
+  {
+    "_id": "i18n-message-hu-guide-chats-blocked-description",
+    "key": "guide.chats.blocked.description",
+    "lang": "hu",
+    "value": "Itt látod, kiket tiltottál le. A sor menüjében feloldhatod a tiltást."
   }
 ]
