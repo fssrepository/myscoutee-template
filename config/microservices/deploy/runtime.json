@@ -89,7 +89,7 @@
       "service": "media"
     },
     {
-      "pattern": "~^/api/(?:admin|admin-client/v1|auth|deployment/configuration|integrations|mcp/oauth|navigator/contacts|operator|showcase)(?:/|$)",
+      "pattern": "~^/api/(?:admin|admin-client/v1|auth|deployment/configuration|integrations|mcp/oauth|navigator/chat-access|navigator/contacts|operator|showcase)(?:/|$)",
       "service": "identity"
     }
   ],

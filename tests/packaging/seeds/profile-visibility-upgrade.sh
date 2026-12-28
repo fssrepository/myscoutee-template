@@ -9,7 +9,7 @@ test -f "$runner"
 work="$(mktemp -d)"
 trap 'if [[ -n "${mongo:-}" ]]; then docker rm -fv "$mongo" >/dev/null; fi; rm -rf -- "$work"' EXIT
 for database in demo_db e2e_db; do
-  for collection in users deploymentConfigurations; do
+  for collection in users deploymentConfigurations contactChatAccess; do
     git show "v1.6.1:server/docker/conf/mongodb/$database/$collection.json" >"$work/$database-$collection.json"
   done
 done
@@ -25,9 +25,10 @@ for database in demo_db e2e_db; do
 const check = require('node:assert/strict');
 const read = file => EJSON.parse(require('fs').readFileSync(file, 'utf8'));
 const database = db.getName();
-for (const name of ['users', 'deploymentConfigurations']) {
+for (const name of ['users', 'deploymentConfigurations', 'contactChatAccess']) {
     db.getCollection(name).insertMany(read('/previous/' + database + '-' + name + '.json'));
 }
+db.chatAccess.createIndex({leftUserId: 1});
 db.users.insertMany([
     {_id: 'friends', status: 'F', profileStatus: 'friends only', previousProfileStatus: 'public'},
     {_id: 'legacy', status: 'H', workspaceGroupId: 'group'},
@@ -42,6 +43,11 @@ const migrated = rows();
 const expected = read('/fresh/' + database + '/users.json');
 check.equal(migrated.length, expected.length + 4);
 const plain = value => JSON.parse(EJSON.stringify(value));
+check.ok(!db.getCollectionNames().includes('contactChatAccess'));
+const access = () => plain(db.chatAccess.find().sort({_id: 1}).toArray());
+const seededAccess = plain(read('/fresh/' + database + '/chatAccess.json'));
+check.deepEqual(access(), seededAccess.sort((a,b) => a._id < b._id ? -1 : a._id > b._id ? 1 : 0));
+const initialAccess = access();
 const byId = new Map(migrated.map(user => [String(user._id), user]));
 for (const user of expected) check.deepEqual(plain(byId.get(String(user._id))), plain(user));
 check.deepEqual(plain(byId.get('friends')), {_id: 'friends', status: 'F', profileStatus: 'friends only', previousProfileStatus: 'public'});
@@ -50,6 +56,7 @@ check.deepEqual(plain(byId.get('deleted')), {_id: 'deleted', status: 'D', profil
 check.deepEqual(plain(byId.get('inactive')), {_id: 'inactive', status: 'I', profileStatus: 'inactive'});
 load('/migrations/1.6.2/migrate.js');
 load('/runner.js');
+check.deepEqual(access(), initialAccess);
 check.deepEqual(plain(rows()), plain(migrated));
 print(database + ' profiles matched fresh install: ' + expected.length);
 JS

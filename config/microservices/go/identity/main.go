@@ -47,6 +47,9 @@ func (a *assembly) register(ctx context.Context, mux *http.ServeMux, db bootstra
 	integrationAPI := integrations.Config{}
 	integrationAPI.Register(mux, auth, devices.ClientState(auth, db.Redis, chats.Presentation{}))
 	registries := jobs.ScheduledJobs(db, false)
+	for _, registry := range registries {
+		chats.WatchContactAccess(db.Changes[registry.DB], jobs.Outbox{DB: registry.DB, Demo: registry.Demo, Firebase: auth.FirebaseEnabled(), Routing: auth.Notifications})
+	}
 	for _, worker := range integrationAPI.WebhookWorkers(auth, registries) {
 		worker.Watch(db.Changes[worker.Registry.DB])
 	}

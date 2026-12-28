@@ -105,8 +105,8 @@ func TestTemplateRoutes(t *testing.T) {
 			}
 			if tc.success {
 				for _, route := range []struct{ method, path string }{
-					{"GET", "/navigator/contacts/chat-access"},
-					{"PUT", "/navigator/contacts/peer/chat-access"},
+					{"GET", "/navigator/chat-access"},
+					{"PUT", "/navigator/chat-access/peer"},
 				} {
 					w := httptest.NewRecorder()
 					mux.ServeHTTP(w, httptest.NewRequest(route.method, route.path, nil))

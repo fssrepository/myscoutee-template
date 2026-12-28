@@ -28,7 +28,7 @@ export async function stageChatFixture({ createChat = true } = {}) {
       if (${Boolean(createChat)}) db.chats.insertOne({_id:'qa-chat-owner:'+ids[i],id:chatId,ownerUserId:ids[i],channelType:'contact',memberIds:ids,title:names[1-i],avatar:i?'QS':'QR',lastMessage:'',lastSenderId:'',unread:0,revision:1,dateIso:new Date().toISOString(),qaFixture:run});
     }
     const pair=[...ids].sort();
-    db.contactChatAccess.insertOne({_id:pair[0].length+':'+pair.join(''),leftUserId:pair[0],rightUserId:pair[1],requestedBy:ids[0],status:'approved',requestedAtIso:new Date().toISOString(),decidedAtIso:new Date().toISOString(),version:0,qaFixture:run});
+    db.chatAccess.insertOne({_id:pair[0].length+':'+pair.join(''),leftUserId:pair[0],rightUserId:pair[1],requestedBy:ids[0],status:'approved',requestedAtIso:new Date().toISOString(),decidedAtIso:new Date().toISOString(),version:0,qaFixture:run});
     return {ready:true};
   })()`);
   return {ids,names,chatId,query,async close(){
@@ -38,7 +38,7 @@ export async function stageChatFixture({ createChat = true } = {}) {
       if(tracked) db.notificationRuleConfigs.updateOne({ruleKey:'account-purge',baseGroupId:null},[{$set:{'runState.pendingCount':{$max:[0,{$subtract:[{$ifNull:['$runState.pendingCount',0]},tracked]}]}}}]);
       db.chatMessages.deleteMany({chatId});
       db.chats.deleteMany({id:chatId,ownerUserId:{$in:ids}});
-      db.contactChatAccess.deleteMany({qaFixture:run});
+      db.chatAccess.deleteMany({qaFixture:run});
       for(const collection of ['privacyConsents','userLoginAudits','userSessionActions','userSessionStates','userNotifications','notificationOutbox']){
         db.getCollection(collection).deleteMany({$or:[{userId:{$in:ids}},{recipientUserId:{$in:ids}},{accountUserId:{$in:ids}},{recipientUserIds:{$in:ids}}]});
       }

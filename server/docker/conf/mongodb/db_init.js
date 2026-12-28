@@ -8,7 +8,7 @@ const requiredCollections = [
   "appSettings",
   "chatMessages",
   "chats",
-  "contactChatAccess",
+  "chatAccess",
   "countryPartitions",
   "deploymentConfigurations",
   "helpCenterGuideFields",

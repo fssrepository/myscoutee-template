@@ -241,6 +241,30 @@ import_single_file() {
   fi
 
   import_json_file "${target_db}" "${jsonfile}"
+
+  # A single-file demo refresh replaces only one side of the inbox counter.
+  # Use the same unread predicate as Inbox.Unread, including empty inboxes.
+  if [[ "${replace_collections}" == true && "${jsonfile##*/}" =~ ^(users|userNotifications)\.json$ ]] &&
+      database_has_wildcard_seed_rule "${target_db}"; then
+    mongosh --host "${mongo_host}" --port "${mongo_port}" \
+      --username "${mongo_username}" --password "${mongo_password}" \
+      --authenticationDatabase "${target_db}" --quiet "${target_db}" --eval '
+const counts = new Map(db.userNotifications.aggregate([
+  { $match: { readAtIso: null, hiddenByBlock: { $ne: true } } },
+  { $group: { _id: "$recipientUserId", unread: { $sum: 1 } } }
+]).toArray().map(row => [row._id, row.unread]));
+const updates = [];
+db.users.find({ accountUserId: null }, { userId: 1, "activities.notifications": 1 }).forEach(user => {
+  const unread = counts.get(user.userId) ?? 0;
+  const previous = user.activities?.notifications ?? null;
+  if ((previous ?? 0) !== unread) updates.push({ updateOne: {
+    filter: { _id: user._id, "activities.notifications": previous },
+    update: { $set: { "activities.notifications": unread } }
+  } });
+});
+if (updates.length) db.users.bulkWrite(updates);
+' >/dev/null
+  fi
 }
 
 if [ -n "${single_file}" ]; then

@@ -26,7 +26,7 @@
     "demoOnlyRuntime": [
       "chatMessages",
       "chats",
-      "contactChatAccess",
+      "chatAccess",
       "sampleCards",
       "userNotifications",
       "users"
@@ -66,7 +66,7 @@
         "collections": [
           "chatMessages",
           "chats",
-          "contactChatAccess",
+          "chatAccess",
           "sampleCards",
           "userNotifications",
           "users"
@@ -118,7 +118,7 @@
       "myscoutee_db": [
         "chatMessages",
         "chats",
-        "contactChatAccess",
+        "chatAccess",
         "sampleCards",
         "userNotifications",
         "users",
@@ -145,7 +145,7 @@
         "users": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/users",
         "chats": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/chats",
         "chatMessages": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/chatMessages",
-        "contactChatAccess": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/contactChatAccess",
+        "chatAccess": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/chatAccess",
         "userNotifications": "node_modules/@fssrepository/myscoutee-base/dist/app/shared/core/local/seed/data/notifications",
         "sampleCards": "../common/src/showcase/sample-cards"
       },

@@ -151,7 +151,7 @@ describe('Template chat requests from the Base package', () => {
     const service = await TestBed.inject(TRANSPORT_ADAPTERS).get(HTTP_ADAPTER.CONTACTS);
     const result = service.changeChatAccess('peer', 'approve', 3);
     const request = TestBed.inject(HttpTestingController).expectOne(req =>
-      req.url.endsWith('/navigator/contacts/peer/chat-access'));
+      req.url.endsWith('/navigator/chat-access/peer'));
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ action: 'approve', version: 3 });
     request.flush({ pendingCount: 0, contacts: [], records: [] });

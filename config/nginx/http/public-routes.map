@@ -53,8 +53,8 @@
 "/api/media/images/import" 1;
 "/api/media/private" 1;
 "/api/media/public" 1;
+"/api/navigator/chat-access" 1;
 "/api/navigator/contacts/blocked" 1;
-"/api/navigator/contacts/chat-access" 1;
 "/api/notifications" 1;
 "/api/notifications/preferences" 1;
 "/api/notifications/sync" 1;
@@ -117,7 +117,7 @@
 "~^/api/integrations/tokens/[^/]+$" 1;
 "~^/api/integrations/v1/chats/[^/]+$" 1;
 "~^/api/integrations/v1/chats/[^/]+/messages$" 1;
-"~^/api/navigator/contacts/[^/]+/chat\\-access$" 1;
+"~^/api/navigator/chat\\-access/[^/]+$" 1;
 "~^/api/notifications/[^/]+/read$" 1;
 "~^/api/operator/configuration/tls/jobs/[^/]+$" 1;
 "~^/api/operator/updates/jobs/[^/]+$" 1;
