@@ -43,7 +43,7 @@ export default defineConfig(({ mode, command }) => {
           if (command === 'serve' || outDir === 'local' || outDir === 'docs') {
             shell = shell.replace(/<script id="myscoutee-landing-debug-recorder"[^>]*><\/script>/, '');
           }
-          const base = mode === 'github' ? '/myscoutee-template-frontend/' : '/';
+          const base = mode === 'github' ? '/myscoutee-template/' : '/';
           return shell.replace('<base href="/">', '<base href="' + base + '">')
             .replace('</body>', () => entry + '</body>');
         }

@@ -20316,6 +20316,30 @@
     "value": "Accept and continue"
   },
   {
+    "_id": "i18n-message-en-privacy-consent-accept-all",
+    "key": "privacy.consent.accept.all",
+    "lang": "en",
+    "value": "Accept all"
+  },
+  {
+    "_id": "i18n-message-en-privacy-consent-reject-all",
+    "key": "privacy.consent.reject.all",
+    "lang": "en",
+    "value": "Reject all"
+  },
+  {
+    "_id": "i18n-message-en-privacy-consent-updated",
+    "key": "privacy.consent.updated",
+    "lang": "en",
+    "value": "Our privacy policy has changed. Please review your choices for the new version."
+  },
+  {
+    "_id": "i18n-message-en-privacy-consent-options",
+    "key": "privacy.consent.options",
+    "lang": "en",
+    "value": "More options"
+  },
+  {
     "_id": "i18n-message-en-privacy-consent-aria",
     "key": "privacy.consent.aria",
     "lang": "en",
@@ -21262,6 +21286,30 @@
     "key": "privacy.consent.accept",
     "lang": "hu",
     "value": "Elfogadás és folytatás"
+  },
+  {
+    "_id": "i18n-message-hu-privacy-consent-accept-all",
+    "key": "privacy.consent.accept.all",
+    "lang": "hu",
+    "value": "Összes elfogadása"
+  },
+  {
+    "_id": "i18n-message-hu-privacy-consent-reject-all",
+    "key": "privacy.consent.reject.all",
+    "lang": "hu",
+    "value": "Összes elutasítása"
+  },
+  {
+    "_id": "i18n-message-hu-privacy-consent-updated",
+    "key": "privacy.consent.updated",
+    "lang": "hu",
+    "value": "Frissült az adatvédelmi tájékoztató. Kérjük, nézd át újra a beállításaidat."
+  },
+  {
+    "_id": "i18n-message-hu-privacy-consent-options",
+    "key": "privacy.consent.options",
+    "lang": "hu",
+    "value": "További lehetőségek"
   },
   {
     "_id": "i18n-message-hu-privacy-consent-aria",

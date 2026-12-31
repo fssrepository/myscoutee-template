@@ -81,9 +81,9 @@ function runtime(entries = [], previousEntries = [], mediaEntries = []) {
     networkFirst: context.networkFirst,
     escapeHtml: context.escapeHtml,
     isStaticAsset: context.isStaticAsset,
-    async load(path, destination, cache = 'default') {
+    async load(path, destination, cache = 'default', headers) {
       let result, pending;
-      const request = new Request(`https://qa.example${path}`, { cache });
+      const request = new Request(`https://qa.example${path}`, { cache, headers });
       Object.defineProperty(request, 'destination', { value: destination ?? (path.endsWith('.css') ? 'style' : /\.woff2?$/.test(path) ? 'font' : 'script') });
       if (destination === 'document') Object.defineProperty(request, 'mode', { value: 'navigate' });
       handlers.get('fetch')({
@@ -399,4 +399,17 @@ test('invalid deployment branding leaves the offline shell unbranded', async () 
   app.goOffline();
   assert.equal(app.escapeHtml(null), '');
   assert.equal(await app.load('/', 'document'), '<!doctype html><title></title><body></body>');
+});
+
+test('explicit landing revalidation returns fresh text immediately and preserves the exact offline fallback', async () => {
+  const app = runtime();
+  const path = '/api/landing/content?lang=de&groupId=A';
+  const read = url => app.load(url, '', 'default', { 'Cache-Control': 'no-cache' });
+  app.api.set('https://qa.example' + path, 'OLD');
+  assert.equal(await read(path), 'NETWORK BUNDLE');
+  assert.equal(app.fetched.length, 1);
+  app.goOffline();
+  assert.equal(await read(path), 'NETWORK BUNDLE');
+  assert.equal(await read(path.replace('de', 'es')), '');
+  assert.equal(await read(path.replace('=A', '=B')), '');
 });

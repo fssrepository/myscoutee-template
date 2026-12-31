@@ -4,7 +4,7 @@ import {writeFileSync,mkdirSync} from 'node:fs';
 import {launchChromeBrowser} from '@fssrepository/myscoutee-e2e/functional/ui/lib/chrome-cdp.mjs';
 import {assertUi} from '../entry/assert.mjs';
 assert(process.env.E2E_MANAGED_BROWSER_MANIFEST,'Use the versioned visible browser launcher');
-const baseUrl='http://127.0.0.1:18888/myscoutee-template-frontend';
+const baseUrl='http://127.0.0.1:18888/myscoutee-template';
 const browser=await launchChromeBrowser({baseUrl}),page=await browser.newPage();
 const output='.e2e-artifacts/functional/pages-140';mkdirSync(output,{recursive:true});
 try{

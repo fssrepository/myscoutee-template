@@ -1,6 +1,6 @@
 {
   "lang": "hu",
-  "version": "2026.12.28.4",
+  "version": "2026.12.31.1",
   "messages": {
     "clipboard.paste.permission.help": "Engedélyezd a vágólapot a webhelybeállításokban, majd próbáld újra.",
     "accommodation": "Szállás",
@@ -1658,6 +1658,10 @@
     "confirmation.mute.notification.alerts": "Elnémítod az értesítési jelzéseket?",
     "confirmation.unmute.notification.alerts": "Visszakapcsolod az értesítési jelzéseket?",
     "network.offline": "Nincs hálózat",
+    "privacy.consent.accept.all": "Összes elfogadása",
+    "privacy.consent.reject.all": "Összes elutasítása",
+    "privacy.consent.updated": "Frissült az adatvédelmi tájékoztató. Kérjük, nézd át újra a beállításaidat.",
+    "privacy.consent.options": "További lehetőségek",
     "privacy.consent.aria": "GDPR hozzájárulás",
     "privacy.popup.close": "Adatvédelmi ablak bezárása",
     "privacy.document.title": "Első az adatvédelem",

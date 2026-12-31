@@ -1,0 +1,13 @@
+name: Deploy GitHub Pages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: read
+  pages: write
+
+jobs:
+  pages:
+    if: github.ref == 'refs/heads/master'
+    uses: fssrepository/myscoutee-ci/.github/workflows/pages.yml@f94d0f3879b496657936bbff197a2e4535d1bc54

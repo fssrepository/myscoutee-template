@@ -7,7 +7,7 @@ keep the original application's behavior.
 
 | Explore | Link |
 | --- | --- |
-| Live demo | [Open the browser-local demo](https://fssrepository.github.io/myscoutee-template-frontend/) |
+| Live demo | [Open the browser-local demo](https://fssrepository.github.io/myscoutee-template/) |
 | Production web image | [`ghcr.io/fssrepository/myscoutee-template-nginx:1.5.1-prod`](https://github.com/users/fssrepository/packages/container/myscoutee-template-nginx) |
 | Full project and backend | [MyScoutee Template](https://github.com/fssrepository/myscoutee-template) |
 | Developer and operator guide | [PDF](https://github.com/fssrepository/myscoutee-template/blob/master/guides/manuals/MyScoutee_Template_Getting_Started_EN.pdf) |
@@ -122,8 +122,11 @@ and `npm run test:bootstrap` independently.
 
 ## GitHub Pages
 
-The standalone build retains the existing `/myscoutee-template-frontend/` base
-path and deep-link redirects. Generated files stay in the ignored `docs/` folder.
+Choose **Actions → Deploy GitHub Pages → Run workflow** on `master` in
+`myscoutee-template`. GitHub builds the selected Angular or React frontend
+and publishes the demo under `/myscoutee-template/` with deep-link redirects.
+On the first run, once the job creates `gh-pages`, select that branch and
+`/docs` in **Settings → Pages** and rerun the deploy job.
 
 ## License
 

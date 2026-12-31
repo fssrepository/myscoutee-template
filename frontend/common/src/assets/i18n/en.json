@@ -1,6 +1,6 @@
 {
   "lang": "en",
-  "version": "2026.12.28.4",
+  "version": "2026.12.31.1",
   "messages": {
     "clipboard.paste.permission.help": "Allow clipboard access in site settings, then retry.",
     "accommodation": "Accommodation",
@@ -1658,6 +1658,10 @@
     "confirmation.mute.notification.alerts": "Mute notification alerts?",
     "confirmation.unmute.notification.alerts": "Unmute notification alerts?",
     "network.offline": "No network",
+    "privacy.consent.accept.all": "Accept all",
+    "privacy.consent.reject.all": "Reject all",
+    "privacy.consent.updated": "Our privacy policy has changed. Please review your choices for the new version.",
+    "privacy.consent.options": "More options",
     "privacy.consent.aria": "GDPR consent",
     "privacy.popup.close": "Close privacy popup",
     "privacy.document.title": "Privacy first",

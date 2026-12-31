@@ -3,7 +3,7 @@
 Build an Angular or React app with authentication, profiles, chat, calls and
 notifications. Choose from seven server implementations.
 
-**[Try the local UI on GitHub Pages](https://fssrepository.github.io/myscoutee-template-frontend/)**
+**[Try the local UI on GitHub Pages](https://fssrepository.github.io/myscoutee-template/)**
 · [Frontend source](frontend)
 
 The demo runs entirely in your browser. To work with the frontend and server
@@ -33,7 +33,7 @@ git clone https://github.com/fssrepository/myscoutee-template.git
 | Laboratory access | [Laboratory Access Manual (PDF)](guides/publication/manuals/MyScoutee_Laboratory_Access_Manual_EN.pdf) |
 | Guide sources | [HTML source](guides/publication/manuals/template-getting-started-en.html) · [Build instructions](guides/publication/manuals/README.md) |
 | Shared components | [MyScoutee Components Guide (PDF)](https://github.com/fssrepository/myscoutee-components/blob/master/guides/manuals/MyScoutee_Components_Guide_EN.pdf) |
-| Frontend | [Sample Card application](frontend) · [Live demo](https://fssrepository.github.io/myscoutee-template-frontend/) |
+| Frontend | [Sample Card application](frontend) · [Live demo](https://fssrepository.github.io/myscoutee-template/) |
 | Native nginx | [Implementation and tests](https://github.com/fssrepository/myscoutee-nginx) · [Guide (PDF)](https://github.com/fssrepository/myscoutee-nginx/blob/master/output/pdf/MyScoutee_Nginx_Guide.pdf) |
 | Releases | [1.5.0 release notes](guides/development/reference/release-1.5.0.md) · [Build and signing guide](guides/development/reference/release-building.md) |
 | Project | [GitHub Project](https://github.com/users/fssrepository/projects/6) · [Roadmap](https://github.com/fssrepository/myscoutee-roadmap) |
