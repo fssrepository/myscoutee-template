@@ -22,6 +22,10 @@ COPY app/php/domain/ app/php/domain/
 
 COPY app/resources/ /out/resources/
 
+FROM build AS unit-test
+COPY tests/php/ tests/php/
+RUN php tests/php/CardsTest.php
+
 FROM scratch AS artifact
 COPY --from=build /out/ /server/
 

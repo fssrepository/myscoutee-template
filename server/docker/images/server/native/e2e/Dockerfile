@@ -2,10 +2,16 @@
 ARG SERVER_LANGUAGE
 ARG RUST_BUILDER=plain
 
-FROM golang:1.26.2-bookworm AS build-go
+FROM golang:1.26.2-bookworm AS go-source
 WORKDIR /src/app/go
 COPY --from=server-base . /src/myscoutee-base/server/go/
 COPY app/go/ ./
+
+FROM go-source AS test-go
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go test -count=1 -v -run '^TestCardQueryBounds$' ./domain/showcase/service
+
+FROM go-source AS build-go
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -mod=readonly -trimpath -o /server .
 
@@ -20,11 +26,20 @@ RUN tar -xzf /tmp/kache.tar.gz -C /usr/local/bin kache kache-engine && \
     kache --version
 ENV RUSTC_WRAPPER=kache KACHE_CACHE_DIR=/var/cache/kache KACHE_MAX_SIZE=4GiB
 
-FROM rust-${RUST_BUILDER} AS build-rust
+FROM rust-${RUST_BUILDER} AS rust-source
 WORKDIR /src/app/rust
 COPY --from=server-base Cargo.toml /src/myscoutee-base/server/rust/
 COPY --from=server-base src/ /src/myscoutee-base/server/rust/src/
 COPY app/rust/ ./
+
+FROM rust-source AS test-rust
+ARG RUST_TARGET_CACHE=/src/app/rust/target
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=${RUST_TARGET_CACHE},target=/src/app/rust/target,sharing=locked \
+    cargo clean --locked --release -p myscoutee-template-server && \
+    cargo test --locked --release card_query_bounds
+
+FROM rust-source AS build-rust
 # Docker checks source content, while Cargo can reuse local crates with older source timestamps.
 # Rebuild only the two local packages on a layer miss and keep compiled dependencies.
 ARG RUST_TARGET_CACHE=/src/app/rust/target
@@ -38,6 +53,7 @@ RUN --mount=type=cache,id=${RUST_ARTIFACT_CACHE},target=/var/cache/kache,sharing
     if [ "$RUSTC_WRAPPER" = kache ]; then kache stats && kache daemon stop; fi && \
     cp target/release/myscoutee-template-server /server
 
+FROM test-${SERVER_LANGUAGE} AS unit-test
 FROM build-${SERVER_LANGUAGE} AS executable
 FROM scratch AS artifact
 COPY --from=executable /server /server

@@ -12,6 +12,10 @@ COPY app/python/domain/ app/python/domain/
 
 COPY app/resources/ /out/resources/
 
+FROM build AS unit-test
+COPY tests/python/ tests/python/
+RUN python -B -m unittest discover -s tests/python -v
+
 FROM scratch AS artifact
 COPY --from=build /out/ /server/
 

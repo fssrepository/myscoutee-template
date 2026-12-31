@@ -6,10 +6,16 @@ COPY --from=server-base MyScoutee.Base.csproj packages.lock.json /src/myscoutee-
 COPY app/dotnet/MyScoutee.Template.csproj app/dotnet/packages.lock.json ./
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore --locked-mode
 
-FROM dependencies AS build
+FROM dependencies AS source
 COPY --from=server-base common/ /src/myscoutee-base/server/dotnet/common/
 COPY --from=server-base domain/ /src/myscoutee-base/server/dotnet/domain/
 COPY app/dotnet/ ./
+
+FROM source AS unit-test
+COPY tests/dotnet/ /src/tests/dotnet/
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj
+
+FROM source AS build
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish --no-restore -c Release -o /out/app/dotnet
 
 COPY app/resources/ /out/resources/

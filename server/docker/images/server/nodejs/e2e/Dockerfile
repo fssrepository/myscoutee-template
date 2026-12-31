@@ -12,6 +12,10 @@ COPY app/nodejs/domain/ app/nodejs/domain/
 
 COPY app/resources/ /out/resources/
 
+FROM build AS unit-test
+COPY tests/nodejs/ tests/nodejs/
+RUN node --test tests/nodejs/cards.test.mjs
+
 FROM scratch AS artifact
 COPY --from=build /out/ /server/
 
