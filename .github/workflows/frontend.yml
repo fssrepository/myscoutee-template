@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   frontend:
-    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@4d595bfd2bbae16d561ae4e20f4c605058a1fafd
+    uses: fssrepository/myscoutee-ci/.github/workflows/frontend.yml@39564c391401b31bedc4307efa7d43555b328811
     with:
       mobile_targets: ${{ inputs.mobile_targets || '' }}
       version: ${{ inputs.version || '1.6.1' }}
