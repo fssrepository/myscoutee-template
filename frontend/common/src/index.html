@@ -60,6 +60,7 @@
       text-align: center;
     }
 
+    .native-startup:not(.app-warmup-offline) .app-warmup-fallback,
     .app-bootstrapped .app-warmup-fallback {
       display: none;
     }
@@ -393,7 +394,21 @@
         }
       }
 
+      // Keep one native animation until the app or the retry screen replaces it.
+      var nativeStartup = typeof window.MyScouteeNativeAuth?.finishStartup === 'function';
+      if (nativeStartup) {
+        // Android already animates the launch screen above this WebView.
+        document.documentElement.classList.add('native-startup');
+        var startupObserver = new MutationObserver(function() {
+          if (!isBootstrapped() && !document.documentElement.classList.contains(OFFLINE_CLASS)) return;
+          startupObserver.disconnect();
+          window.MyScouteeNativeAuth.finishStartup();
+        });
+        startupObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
+
       window.__myscouteeWarmup = {
+        nativeStartup: nativeStartup,
         showNoNetwork: function() {
           showWarmupFailure(DEFAULT_TITLE, DEFAULT_MESSAGE);
         },
