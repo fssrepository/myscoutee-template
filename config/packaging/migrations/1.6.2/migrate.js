@@ -1,4 +1,15 @@
 {
+// Only move or retire fields that still match the original guide.
+const directory = process.env.MYSCOUTEE_MIGRATION_SEED_DIRECTORY;
+const fields = JSON.parse(require('fs').readFileSync(directory + '/guide-fields.json', 'utf8'));
+db.helpCenterGuideFields.bulkWrite(fields.map(({previous, next}) => {
+    if (!next) return {deleteOne: {filter: previous}};
+    if (previous) return {updateOne: {filter: previous, update: {$set: {order: next.order}}}};
+    return {updateOne: {filter: {screenKey: next.screenKey, id: next.id}, update: {$setOnInsert: next}, upsert: true}};
+}));
+}
+
+{
 const names = db.getCollectionNames();
 if (names.includes('contactChatAccess')) {
     if (names.includes('chatAccess') && db.chatAccess.findOne()) {

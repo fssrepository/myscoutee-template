@@ -1,6 +1,43 @@
 {
   "gitlab": [
     {
+      "environment": "netcup",
+      "key": "LAB_INSTALL_CONFIG",
+      "from_env": "TEMPLATE_NETCUP_INSTALL_CONFIG_FILE",
+      "from_file": true,
+      "variable_type": "file"
+    },
+    {
+      "environment": "netcup",
+      "key": "LAB_TRUSTED_PUBLIC_KEY",
+      "from_env": "TEMPLATE_NETCUP_PUBLIC_KEY_FILE",
+      "from_file": true,
+      "variable_type": "file"
+    },
+    {
+      "environment": "netcup",
+      "key": "LAB_SSH_KNOWN_HOSTS",
+      "from_env": "TEMPLATE_NETCUP_SSH_KNOWN_HOSTS_FILE",
+      "from_file": true,
+      "variable_type": "file"
+    },
+    {
+      "environment": "netcup",
+      "key": "LAB_TRUSTED_KEY_FINGERPRINT",
+      "from_env": "TEMPLATE_NETCUP_KEY_FINGERPRINT"
+    },
+    {
+      "environment": "netcup",
+      "key": "LAB_VERIFY_URL",
+      "from_env": "TEMPLATE_NETCUP_VERIFY_URL"
+    },
+    {
+      "environment": "netcup",
+      "key": "LAB_PARTIAL_SERVICES",
+      "from_env": "TEMPLATE_NETCUP_PARTIAL_SERVICES",
+      "value": "server,nginx"
+    },
+    {
       "environment": "kvm",
       "key": "LAB_KAS_ADDRESS",
       "from_env": "TEMPLATE_KAS_ADDRESS"
@@ -111,7 +148,7 @@
       "environment": "vmware",
       "key": "LAB_PARTIAL_SERVICES",
       "from_env": "TEMPLATE_VMWARE_PARTIAL_SERVICES",
-      "value": "nginx,server",
+      "value": "server,nginx",
       "protected": false
     },
     {

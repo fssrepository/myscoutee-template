@@ -19,3 +19,7 @@ messages for the same key and language keep their text.
 The 1.6.2 step normalizes current and pre-deletion visibility for accounts
 and workspace profiles. It preserves lifecycle states and uses public
 visibility when the old host marker held no separate visibility.
+
+The guide field delta uses the Template's 1.6.1 profile and chat fields.
+It preserves locally edited rows. The Template's explanations and server
+captions did not change between 1.6.1 and 1.6.2.

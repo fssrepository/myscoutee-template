@@ -10,4 +10,4 @@ permissions:
 jobs:
   pages:
     if: github.ref == 'refs/heads/master'
-    uses: fssrepository/myscoutee-ci/.github/workflows/pages.yml@39564c391401b31bedc4307efa7d43555b328811
+    uses: fssrepository/myscoutee-ci/.github/workflows/pages.yml@v1.6.2

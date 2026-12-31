@@ -1,10 +1,15 @@
 {
   "schemaVersion": 1,
+  "audit": {
+    "deploymentConfiguration": {
+      "schemaVersion": "1.6.2"
+    }
+  },
   "build": {
     "nginxNativeImage": "ghcr.io/fssrepository/myscoutee-nginx:1.5.1@sha256:59731879d14774e4f113ef2591de9a963e7a67c3edceefb809464df77b534990"
   },
   "partialData": {
-    "requiredMigration": "1.6.0/migrate.js",
+    "requiredMigration": "1.6.2/migrate.js",
     "catalogCollections": [
       "deploymentConfigurations",
       "helpCenterRevisions",

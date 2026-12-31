@@ -23,7 +23,7 @@ git clone https://github.com/fssrepository/myscoutee-template.git
 | Package | Links |
 | --- | --- |
 | Debian installer | [Signed 1.5.0 installer](https://github.com/fssrepository/myscoutee-template/releases/tag/v1.5.0) |
-| Update guides | [1.5.1](guides/releases/v1.5.1.md) · [1.5.2](guides/releases/v1.5.2.md) · [1.6.0](guides/releases/v1.6.0.md) · [1.6.1](guides/releases/v1.6.1.md) |
+| Update guides | [1.5.1](guides/releases/v1.5.1.md) · [1.5.2](guides/releases/v1.5.2.md) · [1.6.0](guides/releases/v1.6.0.md) · [1.6.1](guides/releases/v1.6.1.md) · [1.6.2](guides/releases/v1.6.2.md) |
 
 ### Documentation
 

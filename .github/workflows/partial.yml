@@ -21,9 +21,7 @@ permissions:
 
 jobs:
   publish:
-    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@c35acc7aa48f0d2f810869d76a7cd2bbeef659bf
+    uses: fssrepository/myscoutee-ci/.github/workflows/partial.yml@v1.6.2
     with:
       version: ${{ inputs.version }}
       services: ${{ inputs.services }}
-    secrets:
-      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}

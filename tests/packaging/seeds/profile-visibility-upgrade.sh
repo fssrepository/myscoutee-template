@@ -62,6 +62,7 @@ check.deepEqual(plain(byId.get('friends')), {_id: 'friends', status: 'F', profil
 check.deepEqual(plain(byId.get('legacy')), {_id: 'legacy', status: 'A', workspaceGroupId: 'group', profileStatus: 'public'});
 check.deepEqual(plain(byId.get('deleted')), {_id: 'deleted', status: 'D', profileStatus: 'deleted', previousProfileStatus: 'public'});
 check.deepEqual(plain(byId.get('inactive')), {_id: 'inactive', status: 'I', profileStatus: 'inactive'});
+process.env.MYSCOUTEE_MIGRATION_SEED_DIRECTORY = '/migrations/1.6.2/seeds';
 load('/migrations/1.6.2/migrate.js');
 load('/runner.js');
 check.deepEqual(access(), initialAccess);
