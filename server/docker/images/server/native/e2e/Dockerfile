@@ -45,7 +45,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     if [ -n "$RUST_INTEGRATION_TEST" ]; then set -- --test "$RUST_INTEGRATION_TEST"; \
     elif [ "$RUST_TEST_PACKAGE" = myscoutee-base ]; then set -- --lib; \
     else cargo clean --locked --release -p myscoutee-template-server; set -- --bins; fi; \
-    FIREBASE_ENABLED=false MEMBER_USER="" cargo test --locked --release \
+    MEDIA_ENABLED=false FIREBASE_ENABLED=false MEMBER_USER="" MYSCOUTEE_VERSION=test OPERATOR_UPDATE_ENABLED=false OPERATOR_UPDATE_MONITOR_ENABLED=false cargo test --locked --release \
         --config 'profile.release.package.myscoutee-base.opt-level=0' \
         --config 'profile.release.package.myscoutee-template-server.opt-level=0' \
         -p "$RUST_TEST_PACKAGE" "$@" -- "$RUST_TEST_FILTER"

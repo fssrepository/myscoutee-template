@@ -19,28 +19,37 @@ async fn initialize_database(db: &Databases) -> Result<(), Error> {
 
 #[tokio::main(flavor = "multi_thread")]
 async fn main() -> Result<(), Error> {
-    let db = Databases::open()
+    start(Databases::open().await, bootstrap::run).await
+}
+
+async fn start(
+    db: Result<Databases, Error>,
+    serve: impl AsyncFnOnce(Databases, axum::Router, i32) -> Result<(), Error>,
+) -> Result<(), Error> {
+    let Ok(db) = db else {
+        return Err("invalid database configuration".into());
+    };
+    let routes = application(&db).await?;
+    serve(db, routes, 0).await
+}
+
+fn chat_presence(state: chat::controller::chats::ChatState) -> impl Fn(bool, &str, &str) -> bool {
+    move |demo, chat, user| state.connected(demo, chat, user)
+}
+
+async fn application(db: &Databases) -> Result<axum::Router, Error> {
+    initialize_database(db).await?;
+    let (localized, labels) = localization::routes_with_caches(db)
         .await
-        .map_err(|_| "invalid database configuration")?;
-    initialize_database(&db).await?;
+        .map_err(|_| "cannot load localization")?;
     let documents = help::Config {
         languages: &[("en", "English"), ("hu", "Magyar")],
         groups: &[],
         landing: &[],
     };
-    let login = std::sync::Arc::new(accounts::AccountLogin::start(&db).await?);
-    let registries = notifications::service::scheduled_jobs(&db, false);
-    let integration_config =
-        myscoutee_base::domain::integrations::controller::integration_settings::Config {
-            product: None,
-            webhook: None,
-            event_ownership: None,
-            capabilities: None,
-            admin_statistics: None,
-            summaries: None,
-            workspace: None,
-            disable_webhooks: None,
-        };
+    let login = std::sync::Arc::new(accounts::AccountLogin::start(db).await?);
+    let registries = notifications::service::scheduled_jobs(db, false);
+    let integration_config = Default::default();
     for worker in myscoutee_base::domain::integrations::controller::integration_webhook::workers(
         &login,
         &registries,
@@ -63,15 +72,11 @@ async fn main() -> Result<(), Error> {
         false,
     );
     let chat_state = chat::controller::chats::ChatState::new(&login, Default::default());
-    let connected = chat_state.clone();
     notifications::service::notification_outbox_worker::start(
         &registries,
         &login,
-        std::sync::Arc::new(move |demo, chat, user| connected.connected(demo, chat, user)),
+        std::sync::Arc::new(chat_presence(chat_state.clone())),
     );
-    let (localized, labels) = localization::routes_with_caches(&db)
-        .await
-        .map_err(|_| "cannot load localization")?;
     accounts::service::deleted_account_warning::start(
         &registries,
         labels.clone(),
@@ -121,17 +126,20 @@ async fn main() -> Result<(), Error> {
         .merge(chat::controller::chats::routes(login.clone(), chat_state))
         .merge(notifications::controller::routes(login.clone(), false))
         .merge(help::privacy_consent::routes(login.clone()))
-        .merge(help::routes(&db, documents))
-        .merge(platform::routes(&db, None))
-        .merge(accounts::routes(&db, None, labels));
-    bootstrap::run(db, routes, 0).await
+        .merge(help::routes(db, documents))
+        .merge(platform::routes(db, None))
+        .merge(accounts::routes(db, None, labels));
+    Ok(routes)
 }
 
 #[cfg(test)]
 mod startup_tests {
     use super::*;
     use crate::mongo_test::{Mongo, cursor};
+    use axum::{body::Body, http::{Request, StatusCode}};
+    use futures_util::FutureExt;
     use mongodb::bson::{Document, doc};
+    use tower::ServiceExt;
 
     fn databases(real: &Mongo, demo: &Mongo, shared: bool) -> Databases {
         Databases {
@@ -142,19 +150,133 @@ mod startup_tests {
     }
 
     #[tokio::test]
-    async fn registers_showcase_routes_with_shared_login() {
+    async fn outbox_treats_absent_chat_sessions_as_offline() {
         let mongo = Mongo::new(vec![
             cursor("deploymentConfigurations", vec![]),
             cursor("appSettings", vec![]),
         ]).await;
         let db = databases(&mongo, &mongo, true);
         let login = accounts::AccountLogin::start(&db).await.unwrap();
-        let routes = domain::showcase::controller::sample_card::routes(std::sync::Arc::new(login));
-        assert!(routes.has_routes());
-        let reads = mongo.commands();
-        assert_eq!(reads.len(), 2);
-        assert_eq!(reads[0].get_str("find").unwrap(), "deploymentConfigurations");
-        assert_eq!(reads[1].get_str("find").unwrap(), "appSettings");
+        let state = chat::controller::chats::ChatState::new(&login, Default::default());
+        let connected = chat_presence(state);
+        assert!(!connected(false, "chat", "user"));
+        assert!(!connected(true, "chat", "user"));
+        assert_eq!(mongo.commands().len(), 2);
+    }
+
+    fn startup_replies(demo: bool) -> Vec<Document> {
+        let mut replies = index_replies();
+        replies.push(cursor("i18n_bundles", vec![]));
+        replies.push(cursor("i18n_messages", vec![]));
+        if !demo {
+            replies.push(cursor("deploymentConfigurations", vec![]));
+        }
+        replies.push(cursor("appSettings", vec![]));
+        replies.push(doc! {"ok": 1});
+        replies
+    }
+
+    async fn assert_routes(db: Databases, routes: axum::Router, apk: i32) -> Result<(), Error> {
+        assert_eq!(apk, 0);
+        assert_eq!(db.real.name(), "test");
+        for (method, path, status) in [
+            ("GET", "/showcase/cards", StatusCode::UNAUTHORIZED),
+            ("POST", "/auth/me/realtime/long-poll", StatusCode::UNAUTHORIZED),
+            ("GET", "/operator/updates", StatusCode::UNAUTHORIZED),
+            ("GET", "/navigator/chat-access", StatusCode::UNAUTHORIZED),
+            ("PUT", "/navigator/chat-access/peer", StatusCode::UNAUTHORIZED),
+            ("GET", "/navigator/contacts", StatusCode::NOT_FOUND),
+            ("GET", "/payment-methods", StatusCode::NOT_FOUND),
+        ] {
+            let req = Request::builder().method(method).uri(path).body(Body::empty()).unwrap();
+            let response = routes.clone().oneshot(req).now_or_never()
+                .expect("anonymous requests must not depend on external I/O").unwrap();
+            assert_eq!(response.status(), status, "{method} {path}");
+        }
+        Err("mock server stopped".into())
+    }
+
+    async fn check_startup(shared: bool) {
+        let real = Mongo::new(startup_replies(false)).await;
+        let demo = Mongo::new(if shared { vec![] } else { startup_replies(true) }).await;
+        let db = databases(&real, &demo, shared);
+        let err = start(Ok(db), assert_routes).await.unwrap_err();
+        assert_eq!(err.to_string(), "mock server stopped");
+        for (mongo, demo_db) in [(&real, false), (&demo, true)] {
+            let commands = mongo.commands();
+            if demo_db && shared {
+                assert!(commands.is_empty());
+                continue;
+            }
+            assert_indexes(&commands[..3]);
+            let reads: Vec<_> = commands.iter().filter_map(|cmd| cmd.get_str("find").ok()).collect();
+            let mut expected = vec!["i18n_bundles", "i18n_messages"];
+            if !demo_db {
+                expected.push("deploymentConfigurations");
+            }
+            expected.push("appSettings");
+            assert_eq!(reads, expected);
+            assert_eq!(commands.last().unwrap().get_str("createIndexes").unwrap(), "mediaDeletions");
+        }
+    }
+
+    #[tokio::test]
+    async fn registers_routes_for_shared_database() {
+        check_startup(true).await;
+    }
+
+    #[tokio::test]
+    async fn registers_routes_for_separate_databases() {
+        check_startup(false).await;
+    }
+
+    #[tokio::test]
+    async fn startup_rejects_missing_translations_and_media_indexes() {
+        for failure in [3, 4, 7] {
+            let mut replies = startup_replies(false);
+            replies.truncate(failure);
+            replies.push(doc! {"ok": 0, "code": 2, "errmsg": "unavailable"});
+            let real = Mongo::new(replies).await;
+            let db = databases(&real, &real, true);
+            let err = start(Ok(db), assert_routes).await.unwrap_err().to_string();
+            assert!(err.contains(if failure == 7 { "unavailable" } else { "cannot load localization" }), "{err}");
+            assert_eq!(real.commands().len(), failure + 1);
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_startup_configuration() {
+        // Keep process-wide configuration isolated from concurrent tests.
+        let key = "TEMPLATE_STARTUP_CASE";
+        if let Ok(case) = std::env::var(key) {
+            if case == "database" {
+                assert_eq!(main().unwrap_err().to_string(), "invalid database configuration");
+                return;
+            }
+            tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+                let mut replies = startup_replies(false);
+                if case == "session" {
+                    replies.truncate(5);
+                }
+                let mongo = Mongo::new(replies).await;
+                let db = databases(&mongo, &mongo, true);
+                let error = start(Ok(db), assert_routes).await.unwrap_err();
+                let expected = if case == "session" { "invalid max-active-sessions" } else { "invalid update timeout" };
+                assert_eq!(error.to_string(), expected);
+                mongo.commands();
+            });
+            return;
+        }
+        for (case, name, value) in [
+            ("database", "SPRING_MONGODB_URI", "invalid://"),
+            ("session", "AUTH_MAX_ACTIVE_SESSIONS", "0"),
+            ("timeout", "OPERATOR_UPDATE_DOWNLOAD_TIMEOUT", "0s"),
+        ] {
+            let result = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "startup_tests::rejects_invalid_startup_configuration"])
+                .env(key, case).env(name, value).output().unwrap();
+            assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+        }
     }
 
     fn index_replies() -> Vec<Document> {
