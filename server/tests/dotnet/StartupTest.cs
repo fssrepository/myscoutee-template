@@ -1,4 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -12,6 +17,60 @@ namespace MyScoutee.Template.Tests;
 [TestClass]
 public sealed class StartupTest
 {
+    sealed class Observer<T>(Action<T> receive) : IObserver<T>
+    {
+        public void OnNext(T value) => receive(value);
+        public void OnCompleted() { }
+        public void OnError(Exception error) => throw error;
+    }
+
+    sealed class MockHost(IHostApplicationLifetime lifetime) : IHostedService
+    {
+        public bool Stopped { get; private set; }
+
+        public Task StartAsync(CancellationToken token)
+        {
+            lifetime.ApplicationStarted.Register(lifetime.StopApplication);
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken token)
+        {
+            Stopped = true;
+            return Task.CompletedTask;
+        }
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    public void EntryPointRunsAndStopsHost()
+    {
+        MockHost host = null;
+        IDisposable events = null;
+        using var listeners = DiagnosticListener.AllListeners.Subscribe(new Observer<DiagnosticListener>(listener =>
+        {
+            if (listener.Name != "Microsoft.Extensions.Hosting") return;
+            events = listener.Subscribe(new Observer<KeyValuePair<string, object>>(evt =>
+            {
+                if (evt.Key != "HostBuilding" || evt.Value is not IHostBuilder builder) return;
+                // Replace the listener and every background worker before the host starts.
+                builder.ConfigureServices((_, services) =>
+                {
+                    services.RemoveAll<IHostedService>();
+                    services.AddSingleton<Bootstrap.Store>(_ => throw new AssertFailedException("Unexpected database connection"));
+                    services.AddSingleton<IHostedService>(sp => host = new MockHost(sp.GetRequiredService<IHostApplicationLifetime>()));
+                });
+            }));
+        }));
+        try
+        {
+            typeof(TemplateServer).Assembly.EntryPoint.Invoke(null, new object[] { Array.Empty<string>() });
+            Assert.IsNotNull(host);
+            Assert.IsTrue(host.Stopped);
+        }
+        finally { events?.Dispose(); }
+    }
+
     [TestMethod]
     public async Task MapsTemplateRoutesAndRegistersBackgroundJobs()
     {
@@ -23,6 +82,11 @@ public sealed class StartupTest
         CollectionAssert.AreEquivalent(new[] {
             "account-purge", "notification-outbox", "integration-webhooks", "account-deletion-warning", "media-deletion"
         }, jobs.Keys.ToArray());
+        var email = new MongoRead.Script("operatorEmailConfigurations");
+        Assert.AreEqual(0, await jobs["account-deletion-warning"](email.Database(), false, DateTime.UnixEpoch));
+        Assert.AreEqual(1, email.Finds);
+        Assert.IsTrue(email.Filter["enabled"].AsBoolean);
+        Assert.AreEqual("sendgrid", email.Filter["providerId"].AsString);
         var routes = ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints)
             .OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText).ToArray();
         CollectionAssert.DoesNotContain(routes, "/navigator/contacts");
