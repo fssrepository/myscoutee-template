@@ -19,7 +19,8 @@ RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/te
 FROM source AS unit-test
 COPY --from=server-base tests/support/ /src/tests/dotnet/support/
 COPY tests/dotnet/ /src/tests/dotnet/
-RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj
+ARG DOTNET_TEST_CLASS=MyScoutee.Template.Tests
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj -- --filter "FullyQualifiedName~$DOTNET_TEST_CLASS" --minimum-expected-tests 1
 
 FROM source AS build
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish --no-restore -c Release -o /out/app/dotnet

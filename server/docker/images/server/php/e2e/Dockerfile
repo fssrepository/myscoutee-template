@@ -28,7 +28,8 @@ RUN php base/tests/ConfigurationTest.php
 
 FROM build AS unit-test
 COPY tests/php/ tests/php/
-RUN php tests/php/CardsTest.php
+ARG PHP_TEST_PATTERN=*Test.php
+RUN --network=none set -e; for file in tests/php/${PHP_TEST_PATTERN}; do php "$file"; done
 
 FROM scratch AS artifact
 COPY --from=build /out/ /server/

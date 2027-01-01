@@ -32,6 +32,48 @@ async fn cards(
 mod tests {
     use super::*;
 
+    #[tokio::test]
+    async fn card_query_handler_requires_a_selected_member() {
+        use crate::mongo_test::{Mongo, cursor};
+        use mongodb::bson::doc;
+        use myscoutee_base::domain::accounts::{AuthenticatedActor, Principal};
+
+        let mongo = Mongo::new(vec![
+            cursor("sampleCards", vec![doc! {"_id": "third", "title": "Third"}]),
+            doc! {"ok": 0, "code": 2, "errmsg": "failed"},
+        ]).await;
+        let actor = |member: Option<&str>| Authenticated {
+            db: mongo.db.clone(),
+            principal: Principal {
+                workspace: None,
+                actor: AuthenticatedActor {
+                    user_id: "account".into(), email: String::new(), authorities: vec![],
+                    identity: None, account_credential: false,
+                },
+                user: member.map(|id| doc! {"userId": id}),
+                session_id: "session".into(), provider: "demo".into(),
+                admin: false, operator: false, verified: true,
+            },
+            optional: false, demo: true,
+            redis: myscoutee_base::common::redis::Client::new("127.0.0.1:0").unwrap(),
+        };
+        let invalid = || Query(vec![("page".into(), "invalid".into())]);
+        for member in [None, Some("  ")] {
+            assert_eq!(cards(actor(member), invalid()).await.err(), Some(StatusCode::UNAUTHORIZED));
+        }
+        let member = || actor(Some("member"));
+        assert_eq!(cards(member(), invalid()).await.err(), Some(StatusCode::BAD_REQUEST));
+        let params = Query(vec![("page".into(), "1".into()), ("pageSize".into(), "2".into())]);
+        let Json(page) = cards(member(), params).await.unwrap();
+        assert_eq!(page.total, 3);
+        assert_eq!(page.items[0].id, "third");
+        assert_eq!(cards(member(), Query(vec![])).await.err(), Some(StatusCode::SERVICE_UNAVAILABLE));
+        let reads = mongo.commands();
+        assert_eq!(reads.len(), 2);
+        assert_eq!(reads[0].get_i64("skip").unwrap(), 2);
+        assert_eq!(reads[1].get_i64("limit").unwrap(), 12);
+    }
+
     #[test]
     fn card_query_parameters() {
         let read = |selected, query: &str| {

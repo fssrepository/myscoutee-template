@@ -18,7 +18,8 @@ RUN node --experimental-test-module-mocks --test base/tests/configuration.test.m
 
 FROM build AS unit-test
 COPY tests/nodejs/ tests/nodejs/
-RUN node --test tests/nodejs/cards.test.mjs
+ARG NODE_TEST_PATTERN=*.test.mjs
+RUN --network=none node --experimental-test-module-mocks --test tests/nodejs/${NODE_TEST_PATTERN}
 
 FROM scratch AS artifact
 COPY --from=build /out/ /server/

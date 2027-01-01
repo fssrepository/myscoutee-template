@@ -18,7 +18,8 @@ RUN python -B -m unittest discover -s base/tests -p test_configuration.py -v
 
 FROM build AS unit-test
 COPY tests/python/ tests/python/
-RUN python -B -m unittest discover -s tests/python -v
+ARG PYTHON_TEST_PATTERN=test_*.py
+RUN --network=none python -B -m unittest discover -s tests/python -p "$PYTHON_TEST_PATTERN" -v
 
 FROM scratch AS artifact
 COPY --from=build /out/ /server/
