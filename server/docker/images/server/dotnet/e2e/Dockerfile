@@ -17,6 +17,7 @@ COPY --from=server-base tests/ /src/tests/dotnet/
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj
 
 FROM source AS unit-test
+COPY --from=server-base tests/support/ /src/tests/dotnet/support/
 COPY tests/dotnet/ /src/tests/dotnet/
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj
 
