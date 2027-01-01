@@ -28,7 +28,7 @@ Each entry point registers the template routes for the monolith or the
 selected KVM service. The corresponding Base directory holds the common
 handlers. The image includes the template's
 `resources/` for notification text, email layouts, update validation,
-account cleanup, chat scripts and MCP events. Deployment secrets remain
+account cleanup and MCP events. Deployment secrets remain
 outside the image.
 
 ## Running one SampleCard unit test
