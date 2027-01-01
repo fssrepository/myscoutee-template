@@ -1,4 +1,7 @@
 mod domain;
+#[cfg(test)]
+#[path = "../../../myscoutee-base/server/rust/tests/support/mod.rs"]
+mod mongo_test;
 use myscoutee_base::{
     common::bootstrap::{self, Databases, Error},
     domain::{accounts, chat, email, help, localization, media, notifications, platform},

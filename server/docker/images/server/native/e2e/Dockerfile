@@ -33,6 +33,7 @@ COPY --from=server-base src/ /src/myscoutee-base/server/rust/src/
 COPY app/rust/ ./
 
 FROM rust-source AS test-rust
+COPY --from=server-base tests/ /src/myscoutee-base/server/rust/tests/
 ARG RUST_TEST_FILTER=card_query_bounds
 ARG RUST_TEST_PACKAGE=myscoutee-template-server
 ARG RUST_TARGET_CACHE=/src/app/rust/target
