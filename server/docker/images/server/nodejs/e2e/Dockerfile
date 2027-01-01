@@ -14,7 +14,8 @@ COPY app/resources/ /out/resources/
 
 FROM build AS base-test
 COPY --from=server-base tests/ base/tests/
-RUN node --experimental-test-module-mocks --test base/tests/configuration.test.mjs
+ARG NODE_TEST_PATTERN=*.test.mjs
+RUN --network=none node --experimental-test-module-mocks --test base/tests/${NODE_TEST_PATTERN}
 
 FROM build AS unit-test
 COPY tests/nodejs/ tests/nodejs/

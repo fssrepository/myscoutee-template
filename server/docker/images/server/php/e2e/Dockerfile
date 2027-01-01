@@ -24,7 +24,8 @@ COPY app/resources/ /out/resources/
 
 FROM build AS base-test
 COPY --from=server-base tests/ base/tests/
-RUN php base/tests/ConfigurationTest.php
+ARG PHP_TEST_PATTERN=*Test.php
+RUN --network=none set -e; for file in base/tests/${PHP_TEST_PATTERN}; do php "$file"; done
 
 FROM build AS unit-test
 COPY tests/php/ tests/php/
