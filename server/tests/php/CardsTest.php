@@ -52,6 +52,7 @@ $expected = ["id" => "a", "title" => " Third ", "description" => null, "imageUrl
     "palette" => null, "dateIso" => null, "endDateIso" => null];
 foreach ([
     ["", 0, 12, [], 0, false],
+    ["page&page=3&pageSize", 0, 12, [], 0, false],
     ["page=%20&pageSize=%20", 0, 12, [], 0, false],
     ["page=1&page=4&pageSize=2", 2, 2, [$row], 3, false],
     ["page=1&pageSize=1", 1, 1, [$row], 10, true],
@@ -81,4 +82,18 @@ $failure = static fn() => throw new \MongoDB\Driver\Exception\RuntimeException("
 expectCardRejection(503, fn() => cardPage($member, "", $failure, $unexpected));
 expectCardRejection(503, fn() => cardPage($member, "pageSize=1", fn() => [$row], $failure));
 expectCardRejection(503, fn() => cardPage($member, "", fn() => [["_id" => "a", "title" => []]], $unexpected));
+$brokenCursor = static function () use ($row) {
+    yield $row;
+    throw new \MongoDB\Exception\RuntimeException("cursor failed");
+};
+expectCardRejection(503, fn() => cardPage($member, "", $brokenCursor, $unexpected));
+$unexpectedFailure = new \RuntimeException("not a database error");
+try {
+    cardPage($member, "", static fn() => throw $unexpectedFailure, $unexpected);
+    throw new \RuntimeException("Unexpected failure was ignored");
+} catch (\RuntimeException $error) {
+    if ($error !== $unexpectedFailure) {
+        throw $error;
+    }
+}
 echo "PASS no partial data on read failure\n";
