@@ -12,6 +12,7 @@ public static class TemplateServer
         var builder = WebApplication.CreateBuilder(args);
         builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        builder.Services.AddHostedService<DatabaseInitializer>();
         Register(builder);
         builder.Services.AddSingleton(sp =>
         {
@@ -57,4 +58,18 @@ public static class TemplateServer
         app.Urls.Add("http://" + Env("SERVER_ADDRESS", "0.0.0.0") + ":" + Env("SERVER_PORT", "8080"));
         return app;
     }
+}
+
+public sealed class DatabaseInitializer(Bootstrap.Store store) : IHostedService
+{
+    public async Task StartAsync(CancellationToken token)
+    {
+        foreach (var db in new[] { store.Real, store.Demo }.Distinct())
+        {
+            await NotificationIndexes.EnsureRules(db, token);
+            await ChatMediaIndexes.Ensure(db, token);
+        }
+    }
+
+    public Task StopAsync(CancellationToken token) => Task.CompletedTask;
 }

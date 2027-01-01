@@ -7,6 +7,8 @@ import { localization } from '../../base/domain/localization/bundle.mjs';
 import { webhooks } from '../../base/domain/integrations/events.mjs';
 import { deliver } from '../../base/domain/notifications/delivery.mjs';
 import { inbox } from '../../base/domain/notifications/inbox.mjs';
+import { ensureMediaIndexes } from '../../base/domain/chat/indexes.mjs';
+import { ensureRuleIndex } from '../../base/domain/notifications/indexes.mjs';
 import { chats } from '../../base/domain/chat/chats.mjs';
 import { messages } from '../../base/domain/chat/messages.mjs';
 import { socket } from '../../base/domain/chat/socket.mjs';
@@ -28,6 +30,10 @@ import { warnings } from '../../base/domain/accounts/warning.mjs';
 import { purge } from '../../base/domain/accounts/purge.mjs';
 import { deleteBatch } from '../../base/domain/media/deletion.mjs';
 await serve(async (app) => {
+  for (const db of new Set([app.realDB, app.demoDB])) {
+    await ensureRuleIndex(db);
+    await ensureMediaIndexes(db);
+  }
   localization(app, true);
   for (const register of [
     configuration,

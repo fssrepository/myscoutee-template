@@ -35,10 +35,15 @@ if (array_keys($handlers) !== $expected || !array_all($handlers, "is_callable"))
 }
 $register = (new \ReflectionFunction($http->onWorkerStart))->getClosureUsedVariables()["register"];
 $app = new \MyScoutee\Server();
-$app->real = $app->demo = new class extends \MongoDB\Database {
-    public $userSessionStates, $users, $appSettings, $sampleCards;
+final class StartupDatabase extends \MongoDB\Database {
+    public $userSessionStates, $users, $appSettings, $sampleCards, $notificationRuleConfigs, $chatMessages;
+    public array $indexes = [];
+    public function createIndex($key, $options) { $this->indexes[] = $options["name"]; }
+    public function listIndexes() { return []; }
+    public function createIndexes($indexes) { array_push($this->indexes, ...array_column($indexes, "name")); }
     public function __construct()
     {
+        $this->chatMessages = $this->notificationRuleConfigs = $this;
         $this->userSessionStates = new class {
             public function findOne($filter, $options) { return null; }
         };
@@ -59,8 +64,20 @@ $app->real = $app->demo = new class extends \MongoDB\Database {
             public function countDocuments() { throw new \RuntimeException("Unexpected count"); }
         };
     }
-};
+}
+$app->real = $app->demo = new StartupDatabase();
 $register($app);
+$expectedIndexes = ["notification_rule_group_key", "media_attachments_url", "media_attachments_previewUrl"];
+if ($app->real->indexes !== $expectedIndexes) {
+    throw new \RuntimeException("Shared startup indexes must run once");
+}
+$separate = new \MyScoutee\Server();
+$separate->real = new StartupDatabase();
+$separate->demo = new StartupDatabase();
+$register($separate);
+if ($separate->real->indexes !== $expectedIndexes || $separate->demo->indexes !== $expectedIndexes) {
+    throw new \RuntimeException("Both databases need the same indexes");
+}
 $connection = new class extends Connection\TcpConnection {
     public $response;
     public function __construct() {}

@@ -72,6 +72,28 @@ public sealed class StartupTest
     }
 
     [TestMethod]
+    public async Task InitializesEachDistinctDatabaseBeforeJobs()
+    {
+        foreach (bool separate in new[] { false, true })
+        {
+            using var real = new IndexDatabase();
+            using var demo = new IndexDatabase("migrated");
+            var database = real.Database();
+            using var services = RedisFixture.Services(null, database, separate ? demo.Database() : database);
+            var builder = TemplateServer.Configure([]);
+            builder.Services.AddSingleton(services.GetRequiredService<Bootstrap.Store>());
+            await using var app = TemplateServer.Build(builder);
+            var workers = app.Services.GetServices<IHostedService>().ToList();
+            var init = workers.OfType<DatabaseInitializer>().Single();
+            Assert.IsTrue(workers.IndexOf(init) < workers.IndexOf(workers.OfType<Jobs>().Single()));
+            await init.StartAsync(default);
+            await init.StopAsync(default);
+            CollectionAssert.AreEqual(new[] { "CreateOneAsync", "ListAsync", "DropOneAsync", "CreateManyAsync" }, real.Calls);
+            CollectionAssert.AreEqual(separate ? new[] { "CreateOneAsync", "ListAsync", "CreateManyAsync" } : Array.Empty<string>(), demo.Calls);
+        }
+    }
+
+    [TestMethod]
     public async Task MapsTemplateRoutesAndRegistersBackgroundJobs()
     {
         var builder = TemplateServer.Configure([]);

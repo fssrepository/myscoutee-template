@@ -30,6 +30,40 @@ class TemplateStartupTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(callable(module["app"]))
             run.assert_not_called()
 
+    async def test_indexes_precede_jobs_and_failed_startup_closes_both_clients(self):
+        for separate, fail in ((False, False), (True, False), (True, True)):
+            app = self.start()
+            stores = [MagicMock() for _ in range(2 if separate else 1)]
+            for db in stores:
+                db.client.close = AsyncMock()
+                db.notificationRuleConfigs = AsyncMock()
+                db.notificationRuleConfigs.index_information.return_value = {}
+                db.chatMessages = AsyncMock()
+            if fail:
+                stores[-1].chatMessages.create_indexes.side_effect = RuntimeError("index failure")
+            with (
+                patch.dict(os.environ, {"MONGODB_DATABASE": "real", "MONGODB_DEMO_DATABASE": "demo" if separate else "real"}, clear=True),
+                patch("base.common.bootstrap.database", side_effect=stores),
+                patch("base.common.bootstrap.Redis", return_value=AsyncMock()) as redis,
+                patch("base.common.runtime.start", return_value=None) as start,
+                patch("base.domain.notifications.jobs.schedule", new_callable=AsyncMock) as jobs,
+            ):
+                if fail:
+                    with self.assertRaisesRegex(RuntimeError, "index failure"):
+                        async with app.router.lifespan_context(app):
+                            self.fail("Failed index creation must abort startup")
+                    start.assert_not_called()
+                    jobs.assert_not_called()
+                else:
+                    async with app.router.lifespan_context(app):
+                        start.assert_called_once()
+                        jobs.assert_called_once()
+                for db in stores:
+                    db.notificationRuleConfigs.create_index.assert_awaited_once()
+                    db.chatMessages.create_indexes.assert_awaited_once()
+                    db.client.close.assert_awaited_once()
+                redis.return_value.aclose.assert_awaited_once()
+
     async def test_routes_and_jobs(self):
         app = self.start()
         self.assertEqual(set(app.state.jobs), {

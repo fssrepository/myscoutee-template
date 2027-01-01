@@ -13,6 +13,10 @@ scheduleJobs([
     "media-deletion" => deleteBatch(...),
 ]);
 serve(function (Server $app) {
+    foreach ($app->real === $app->demo ? [$app->real] : [$app->real, $app->demo] as $db) {
+        ensureRuleIndex($db);
+        ensureChatMediaIndexes($db);
+    }
     configuration($app);
     tls($app);
     updates($app);

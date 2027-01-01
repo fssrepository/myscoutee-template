@@ -1,4 +1,5 @@
 import os
+from functools import partial
 
 import uvicorn
 from base.common.bootstrap import ResponseHeaders, concurrency, health, lifespan
@@ -6,6 +7,7 @@ from base.domain.accounts import devices, editor, lifecycle, location, realtime,
 from base.domain.accounts.purge import purge
 from base.domain.accounts.warning import warnings
 from base.domain.chat import chats, messages, socket
+from base.domain.chat.indexes import ensure_media_indexes
 from base.domain.email import mail
 from base.domain.help import consents, documents
 from base.domain.integrations import clients, events
@@ -14,11 +16,18 @@ from base.domain.media import assets
 from base.domain.media.deletion import delete_batch
 from base.domain.notifications import inbox
 from base.domain.notifications.delivery import deliver
+from base.domain.notifications.indexes import ensure_rule_index
 from base.domain.platform import configuration, email_secrets, tls, updates
 from domain.showcase import cards
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.routing import Route
+
+
+async def initialize_database(db):
+    await ensure_rule_index(db)
+    await ensure_media_indexes(db)
+
 
 modules = (
     configuration,
@@ -44,7 +53,7 @@ modules = (
     assets,
 )
 app = Starlette(
-    lifespan=lifespan,
+    lifespan=partial(lifespan, initialize=initialize_database),
     middleware=[Middleware(ResponseHeaders)],
     routes=[Route("/health", health), *[route for module in modules for route in module.routes]],
 )
