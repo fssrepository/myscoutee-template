@@ -1,6 +1,7 @@
 package com.raxim.myscoutee.domain.showcase.controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,11 +21,19 @@ public class SampleCardController {
         this.profiles = profiles; this.cards = cards;
     }
     @GetMapping
-    public SampleCardDtos.Page query(@RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "12") int pageSize) {
+    public SampleCardDtos.Page query(@RequestParam MultiValueMap<String, String> params) {
         if (!StringUtils.hasText(profiles.resolveSelectedUserId(null))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Current user is required.");
         }
-        return cards.query(page, pageSize);
+        return cards.query(number(params.getFirst("page"), 0), number(params.getFirst("pageSize"), 12));
+    }
+
+    private static int number(String value, int fallback) {
+        if (!StringUtils.hasText(value)) return fallback;
+        try {
+            return Integer.parseInt(value.strip());
+        } catch (NumberFormatException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sample-card page.");
+        }
     }
 }

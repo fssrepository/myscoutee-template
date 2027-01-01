@@ -1,5 +1,7 @@
 package com.raxim.myscoutee.domain.showcase.service;
 
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.mapping.MappingException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -18,7 +20,12 @@ public class SampleCardService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sample-card page.");
         }
         // Stable ordering uses MongoDB's existing _id index.
-        var result = repository.findAll(PageRequest.of(page, pageSize, Sort.by("id")));
-        return new SampleCardDtos.Page(result.getContent().stream().map(SampleCardMapper::toDto).toList(), result.getTotalElements());
+        try {
+            var result = repository.findAll(PageRequest.of(page, pageSize, Sort.by("id")));
+            return new SampleCardDtos.Page(result.getContent().stream().map(SampleCardMapper::toDto).toList(),
+                    result.getTotalElements());
+        } catch (DataAccessException | MappingException failure) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Cannot read sample cards.", failure);
+        }
     }
 }
