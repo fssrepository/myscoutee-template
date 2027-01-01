@@ -12,6 +12,7 @@ COPY --from=server-base domain/ /src/myscoutee-base/server/dotnet/domain/
 COPY app/dotnet/ ./
 
 FROM source AS base-test
+COPY app/resources/ /src/tests/dotnet/bin/resources/
 COPY tests/dotnet/Cards.Tests.csproj /src/tests/dotnet/
 COPY --from=server-base tests/ /src/tests/dotnet/
 ARG DOTNET_TEST_CLASS=MyScoutee.Tests
