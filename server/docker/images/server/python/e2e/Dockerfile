@@ -12,6 +12,10 @@ COPY app/python/domain/ app/python/domain/
 
 COPY app/resources/ /out/resources/
 
+FROM build AS base-test
+COPY --from=server-base tests/ base/tests/
+RUN python -B -m unittest discover -s base/tests -p test_configuration.py -v
+
 FROM build AS unit-test
 COPY tests/python/ tests/python/
 RUN python -B -m unittest discover -s tests/python -v

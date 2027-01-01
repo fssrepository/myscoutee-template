@@ -22,6 +22,10 @@ COPY app/php/domain/ app/php/domain/
 
 COPY app/resources/ /out/resources/
 
+FROM build AS base-test
+COPY --from=server-base tests/ base/tests/
+RUN php base/tests/ConfigurationTest.php
+
 FROM build AS unit-test
 COPY tests/php/ tests/php/
 RUN php tests/php/CardsTest.php

@@ -12,6 +12,10 @@ COPY app/nodejs/domain/ app/nodejs/domain/
 
 COPY app/resources/ /out/resources/
 
+FROM build AS base-test
+COPY --from=server-base tests/ base/tests/
+RUN node --test base/tests/configuration.test.mjs
+
 FROM build AS unit-test
 COPY tests/nodejs/ tests/nodejs/
 RUN node --test tests/nodejs/cards.test.mjs

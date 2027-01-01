@@ -33,11 +33,13 @@ COPY --from=server-base src/ /src/myscoutee-base/server/rust/src/
 COPY app/rust/ ./
 
 FROM rust-source AS test-rust
+ARG RUST_TEST_FILTER=card_query_bounds
+ARG RUST_TEST_PACKAGE=myscoutee-template-server
 ARG RUST_TARGET_CACHE=/src/app/rust/target
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,id=${RUST_TARGET_CACHE},target=/src/app/rust/target,sharing=locked \
     cargo clean --locked --release -p myscoutee-template-server && \
-    cargo test --locked --release card_query_bounds
+    cargo test --locked --release -p "$RUST_TEST_PACKAGE" -- "$RUST_TEST_FILTER"
 
 FROM rust-source AS build-rust
 # Docker checks source content, while Cargo can reuse local crates with older source timestamps.

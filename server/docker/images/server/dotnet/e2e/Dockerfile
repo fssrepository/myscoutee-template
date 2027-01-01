@@ -11,6 +11,11 @@ COPY --from=server-base common/ /src/myscoutee-base/server/dotnet/common/
 COPY --from=server-base domain/ /src/myscoutee-base/server/dotnet/domain/
 COPY app/dotnet/ ./
 
+FROM source AS base-test
+COPY tests/dotnet/Cards.Tests.csproj /src/tests/dotnet/
+COPY --from=server-base tests/ /src/tests/dotnet/
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj
+
 FROM source AS unit-test
 COPY tests/dotnet/ /src/tests/dotnet/
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet run --project /src/tests/dotnet/Cards.Tests.csproj
