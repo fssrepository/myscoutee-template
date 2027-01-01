@@ -17,7 +17,7 @@ function cardPage(array $user, string $query, callable $find, callable $count): 
     $params = \GuzzleHttp\Psr7\Query::parse($query);
     $number = static function ($value, int $default): int {
         $first = is_array($value) ? $value[0] : $value;
-        return integer(trim($first ?? ""), $default);
+        return integer(\trim($first ?? ""), $default);
     };
     $page = $number($params["page"] ?? null, 0);
     $size = $number($params["pageSize"] ?? null, 12);
@@ -36,7 +36,7 @@ function cardPage(array $user, string $query, callable $find, callable $count): 
             $items[] = $item;
         }
         $total = count($items) < $size && ($items || !$offset) ? $offset + count($items) : $count();
-    } catch (\MongoDB\Driver\Exception\Exception | \MongoDB\Exception\Exception) {
+    } catch (\MongoDB\Driver\Exception\Exception) {
         reject(503);
     }
     return ["items" => $items, "total" => $total];

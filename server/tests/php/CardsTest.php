@@ -87,6 +87,8 @@ $brokenCursor = static function () use ($row) {
     throw new \MongoDB\Exception\RuntimeException("cursor failed");
 };
 expectCardRejection(503, fn() => cardPage($member, "", $brokenCursor, $unexpected));
+$libraryFailure = static fn() => throw new \MongoDB\Exception\InvalidArgumentException("count");
+expectCardRejection(503, fn() => cardPage($member, "page=1", fn() => [], $libraryFailure));
 $unexpectedFailure = new \RuntimeException("not a database error");
 try {
     cardPage($member, "", static fn() => throw $unexpectedFailure, $unexpected);
