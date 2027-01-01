@@ -36,11 +36,19 @@ FROM rust-source AS test-rust
 COPY --from=server-base tests/ /src/myscoutee-base/server/rust/tests/
 ARG RUST_TEST_FILTER=card_query_bounds
 ARG RUST_TEST_PACKAGE=myscoutee-template-server
+ARG RUST_INTEGRATION_TEST=
+# Reuse optimized dependencies, but skip release optimization of local code for spot tests.
 ARG RUST_TARGET_CACHE=/src/app/rust/target
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,id=${RUST_TARGET_CACHE},target=/src/app/rust/target,sharing=locked \
-    cargo clean --locked --release -p myscoutee-template-server && \
-    cargo test --locked --release -p "$RUST_TEST_PACKAGE" -- "$RUST_TEST_FILTER"
+    set -eu; \
+    if [ -n "$RUST_INTEGRATION_TEST" ]; then set -- --test "$RUST_INTEGRATION_TEST"; \
+    elif [ "$RUST_TEST_PACKAGE" = myscoutee-base ]; then set -- --lib; \
+    else cargo clean --locked --release -p myscoutee-template-server; set -- --bins; fi; \
+    cargo test --locked --release \
+        --config 'profile.release.package.myscoutee-base.opt-level=0' \
+        --config 'profile.release.package.myscoutee-template-server.opt-level=0' \
+        -p "$RUST_TEST_PACKAGE" "$@" -- "$RUST_TEST_FILTER"
 
 FROM rust-source AS build-rust
 # Docker checks source content, while Cargo can reuse local crates with older source timestamps.

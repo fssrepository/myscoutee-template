@@ -76,10 +76,15 @@ same Docker command above with `--target base-test` for `nodejs`, `python`,
 The application and runtime stages do not include these tests.
 
 For Rust, keep `--target unit-test` and add
-`--build-arg RUST_TEST_PACKAGE=myscoutee-base --build-arg RUST_TEST_FILTER=deployment_landing_entry`.
-Use `--build-arg RUST_TEST_FILTER=card_query` alone to exercise the Template's
-query parsing and bounds. For Java, run the focused controller test directly
-in Base.
+`--build-arg RUST_TEST_PACKAGE=myscoutee-base --build-arg RUST_TEST_FILTER=deployment::tests`.
+To test the Base page counter, use the same package with
+`--build-arg RUST_INTEGRATION_TEST=page_total --build-arg RUST_TEST_FILTER=page_total`.
+For the Template, use `--build-arg RUST_TEST_FILTER=card_query` alone to exercise
+query parsing, bounds and reads. The Rust database tests use a loopback mock.
+The test stage reuses compiled dependencies and skips optimization of the two
+local packages. The release build keeps its original optimization settings.
+
+For Java, run the focused controller test directly in Base.
 
 ```sh
 (cd ../myscoutee-base/server/java && ./gradlew :monolith-defaults:test --tests '*DeploymentConfigurationControllerTest')
